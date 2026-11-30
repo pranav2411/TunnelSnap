@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: tunnelsnap-backend
+    runtime: node
+    plan: free
+    buildCommand: npm install --production
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ALLOWED_ORIGINS
+        value: https://tunnel-snap.vercel.app,https://tunnelsnap.pixorva.com
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: AUTH_SECRET
+        generateValue: true

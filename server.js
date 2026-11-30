@@ -3,6 +3,7 @@ const express = require('express');
 const http = require('http');
 const os = require('os');
 const path = require('path');
+const fs = require('fs');
 const crypto = require('crypto');
 const { spawn } = require('child_process');
 const QRCode = require('qrcode');
@@ -43,6 +44,36 @@ if (isRazorpayConfigured) {
 } else {
   console.log('[Razorpay] Running in Sandbox / Test Mode. Add real keys to .env to enable live checkout.');
 }
+
+app.set('trust proxy', 1);
+
+// CORS Middleware for Split Vercel Frontend + Persistent Node Backend
+const defaultOrigins = [
+  'https://tunnel-snap.vercel.app',
+  'https://tunnelsnap.pixorva.com',
+  'http://localhost:4050',
+  'http://127.0.0.1:4050'
+];
+const envOrigins = (process.env.ALLOWED_ORIGINS || '')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+const allowedOrigins = new Set([...defaultOrigins, ...envOrigins]);
+
+app.use((req, res, next) => {
+  const origin = req.headers.origin;
+  if (origin && (allowedOrigins.has(origin) || origin.endsWith('.vercel.app'))) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+  }
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  res.setHeader('Access-Control-Allow-Credentials', 'true');
+  if (req.method === 'OPTIONS') {
+    return res.sendStatus(204);
+  }
+  next();
+});
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public'), {
@@ -417,6 +448,258 @@ async function startTunnel(targetPort) {
   }
 }
 
+
+// Health Check Endpoint for PaaS / Load Balancers (Render, Railway, Fly.io)
+app.get('/api/health', (req, res) => {
+  res.json({
+    ok: true,
+    service: 'tunnelsnap-relay',
+    uptimeSeconds: Math.floor(process.uptime()),
+    activeSessions: activeSessions.size,
+    razorpayConfigured: isRazorpayConfigured,
+    googleAuthConfigured: Boolean(process.env.GOOGLE_CLIENT_ID)
+  });
+});
+
+// ============================================================================
+// Authentication & User Store (Email/Password + Google OAuth)
+// ============================================================================
+const DATA_DIR = path.join(__dirname, '.data');
+const USERS_FILE = path.join(DATA_DIR, 'users.json');
+const AUTH_SECRET = process.env.AUTH_SECRET || crypto.randomBytes(32).toString('hex');
+const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || '';
+
+function loadUsersMap() {
+  try {
+    if (fs.existsSync(USERS_FILE)) {
+      return JSON.parse(fs.readFileSync(USERS_FILE, 'utf8'));
+    }
+  } catch (err) {
+    console.error('[Auth] Failed to read users store:', err.message);
+  }
+  return {};
+}
+
+function saveUsersMap(map) {
+  try {
+    if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+    fs.writeFileSync(USERS_FILE, JSON.stringify(map, null, 2));
+  } catch (err) {
+    console.error('[Auth] Failed to persist users store:', err.message);
+  }
+}
+
+const usersStore = loadUsersMap();
+
+function hashPassword(password, salt = crypto.randomBytes(16).toString('hex')) {
+  const hash = crypto.scryptSync(password, salt, 64).toString('hex');
+  return `${salt}:${hash}`;
+}
+
+function verifyPassword(password, storedHash) {
+  if (!storedHash || !storedHash.includes(':')) return false;
+  const [salt, key] = storedHash.split(':');
+  const derived = crypto.scryptSync(password, salt, 64);
+  const keyBuf = Buffer.from(key, 'hex');
+  if (derived.length !== keyBuf.length) return false;
+  return crypto.timingSafeEqual(derived, keyBuf);
+}
+
+function createAuthToken(email) {
+  const payload = Buffer.from(JSON.stringify({ email, iat: Date.now() })).toString('base64url');
+  const sig = crypto.createHmac('sha256', AUTH_SECRET).update(payload).digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+function sanitizeUser(u) {
+  return {
+    name: u.name,
+    email: u.email,
+    phone: u.phone || '',
+    role: u.role || 'Developer',
+    provider: u.provider || 'email',
+    freePasses: u.freePasses ?? 10,
+    registeredAt: u.registeredAt,
+    loggedIn: true
+  };
+}
+
+app.get('/api/auth/config', (req, res) => {
+  res.json({
+    googleClientId: GOOGLE_CLIENT_ID
+  });
+});
+
+app.post('/api/auth/signup', (req, res) => {
+  const { name, email, phone, role, password } = req.body || {};
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+
+  if (!name || String(name).trim().length < 2) {
+    return res.status(400).json({ success: false, error: 'Please enter your full name (at least 2 characters).' });
+  }
+  if (!normalizedEmail || !normalizedEmail.includes('@') || !normalizedEmail.includes('.')) {
+    return res.status(400).json({ success: false, error: 'Please enter a valid email address.' });
+  }
+  const cleanPhone = String(phone || '').replace(/\D/g, '');
+  if (!cleanPhone || cleanPhone.length < 10) {
+    return res.status(400).json({ success: false, error: 'Please enter a valid 10-digit mobile number.' });
+  }
+  if (!password || String(password).length < 6) {
+    return res.status(400).json({ success: false, error: 'Password must be at least 6 characters.' });
+  }
+  if (usersStore[normalizedEmail]) {
+    return res.status(409).json({
+      success: false,
+      code: 'ACCOUNT_EXISTS',
+      error: 'An account with this email already exists. Please log in instead.'
+    });
+  }
+
+  const newUser = {
+    name: String(name).trim(),
+    email: normalizedEmail,
+    phone: '+91 ' + cleanPhone.slice(-10),
+    role: role || 'Developer',
+    provider: 'email',
+    passwordHash: hashPassword(String(password)),
+    freePasses: 10,
+    registeredAt: new Date().toISOString()
+  };
+
+  usersStore[normalizedEmail] = newUser;
+  saveUsersMap(usersStore);
+
+  return res.json({
+    success: true,
+    isNewUser: true,
+    user: sanitizeUser(newUser),
+    token: createAuthToken(normalizedEmail)
+  });
+});
+
+app.post('/api/auth/login', (req, res) => {
+  const { email, password } = req.body || {};
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+
+  if (!normalizedEmail || !normalizedEmail.includes('@')) {
+    return res.status(400).json({ success: false, error: 'Please enter a valid email address.' });
+  }
+  if (!password) {
+    return res.status(400).json({ success: false, error: 'Please enter your password.' });
+  }
+
+  const existing = usersStore[normalizedEmail];
+  if (!existing) {
+    return res.status(401).json({
+      success: false,
+      code: 'USER_NOT_FOUND',
+      error: 'No account found with this email. Please create an account first.'
+    });
+  }
+  if (existing.provider === 'google' && !existing.passwordHash) {
+    return res.status(401).json({
+      success: false,
+      code: 'USE_GOOGLE',
+      error: 'This account uses Google Sign-In. Please click "Continue with Google".'
+    });
+  }
+  if (!verifyPassword(String(password), existing.passwordHash)) {
+    return res.status(401).json({
+      success: false,
+      code: 'INVALID_PASSWORD',
+      error: 'Incorrect password. Please try again.'
+    });
+  }
+
+  return res.json({
+    success: true,
+    isNewUser: false,
+    user: sanitizeUser(existing),
+    token: createAuthToken(normalizedEmail)
+  });
+});
+
+app.post('/api/auth/google', async (req, res) => {
+  try {
+    const { idToken, email: rawEmail, name: rawName, mode } = req.body || {};
+    const authFlow = mode === 'signup' ? 'signup' : 'login';
+
+    let verifiedEmail = '';
+    let verifiedName = '';
+
+    if (idToken) {
+      const tokenResp = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(idToken)}`);
+      if (!tokenResp.ok) {
+        return res.status(401).json({ success: false, error: 'Google token verification failed.' });
+      }
+      const payload = await tokenResp.json();
+      if (GOOGLE_CLIENT_ID && payload.aud !== GOOGLE_CLIENT_ID) {
+        return res.status(401).json({ success: false, error: 'Google token audience mismatch.' });
+      }
+      verifiedEmail = String(payload.email || '').trim().toLowerCase();
+      verifiedName = String(payload.name || verifiedEmail.split('@')[0]).trim();
+    } else if (!GOOGLE_CLIENT_ID) {
+      // Fallback when GOOGLE_CLIENT_ID is not yet configured in environment
+      verifiedEmail = String(rawEmail || '').trim().toLowerCase();
+      verifiedName = String(rawName || (verifiedEmail ? verifiedEmail.split('@')[0] : '')).trim();
+    } else {
+      return res.status(400).json({ success: false, error: 'Missing Google ID token.' });
+    }
+
+    if (!verifiedEmail || !verifiedEmail.includes('@')) {
+      return res.status(400).json({ success: false, error: 'Please provide a valid Google email address.' });
+    }
+
+    const existing = usersStore[verifiedEmail];
+
+    if (authFlow === 'signup') {
+      if (existing) {
+        return res.status(409).json({
+          success: false,
+          code: 'GOOGLE_ACCOUNT_EXISTS',
+          error: 'This Google account is already registered. Please switch to Log In and click "Continue with Google".'
+        });
+      }
+      const newUser = {
+        name: verifiedName || verifiedEmail.split('@')[0],
+        email: verifiedEmail,
+        phone: '',
+        role: 'Developer',
+        provider: 'google',
+        freePasses: 10,
+        registeredAt: new Date().toISOString()
+      };
+      usersStore[verifiedEmail] = newUser;
+      saveUsersMap(usersStore);
+
+      return res.json({
+        success: true,
+        isNewUser: true,
+        user: sanitizeUser(newUser),
+        token: createAuthToken(verifiedEmail)
+      });
+    }
+
+    // authFlow === 'login' (Returning Google user)
+    if (!existing) {
+      return res.status(404).json({
+        success: false,
+        code: 'GOOGLE_ACCOUNT_NOT_FOUND',
+        error: 'No TunnelSnap account found for this Google email. Please sign up with Google first to claim your 10 free passes.'
+      });
+    }
+
+    return res.json({
+      success: true,
+      isNewUser: false,
+      user: sanitizeUser(existing),
+      token: createAuthToken(verifiedEmail)
+    });
+  } catch (err) {
+    console.error('[Auth Google] Error:', err);
+    return res.status(500).json({ success: false, error: 'Google authentication failed.' });
+  }
+});
 
 // REST API: Network info (for local offline fallback)
 app.get('/api/network-info', (req, res) => {

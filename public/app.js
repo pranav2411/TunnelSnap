@@ -2,6 +2,23 @@
 (function () {
   'use strict';
 
+  // Backend URL Configuration (Supports Same-Origin Localhost & Split Vercel + PaaS Backend)
+  const metaApiUrl = document.querySelector('meta[name="tunnelsnap-api"]')?.getAttribute('content') || '';
+  const storedApiUrl = localStorage.getItem('tunnelsnap_api_url') || '';
+  const API_BASE_URL = (window.TUNNELSNAP_API_URL || metaApiUrl || storedApiUrl || '').replace(/\/+$/, '');
+
+  function apiUrl(path) {
+    return `${API_BASE_URL}${path}`;
+  }
+
+  function wsBaseUrl() {
+    if (API_BASE_URL) {
+      return API_BASE_URL.replace(/^http:/i, 'ws:').replace(/^https:/i, 'wss:');
+    }
+    const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    return `${wsProtocol}//${window.location.host}`;
+  }
+
   // Authentication State
   let currentUser = null; // { name: '', email: '', freePasses: 10, loggedIn: false }
   let authMode = 'login'; // 'login' | 'signup'
@@ -238,8 +255,21 @@
   }
 
   // Initialize
+  let googleClientId = '';
+
+  async function loadAuthConfig() {
+    try {
+      const res = await fetch(apiUrl('/api/auth/config'));
+      if (res.ok) {
+        const data = await res.json();
+        googleClientId = data.googleClientId || '';
+      }
+    } catch (e) {}
+  }
+
   async function init() {
     loadUserState();
+    loadAuthConfig();
     loadPaymentConfig();
     setupEventListeners();
     await checkExistingSession();
@@ -324,6 +354,11 @@
     authMode = mode;
     hideAuthError();
 
+    const googleBox = document.getElementById('googleFallbackBox');
+    if (googleBox) googleBox.style.display = 'none';
+    if (authPassword) authPassword.value = '';
+    if (authConfirmPassword) authConfirmPassword.value = '';
+
     const authCard = authModal ? authModal.querySelector('.auth-modal-card') : null;
     const authRow1 = document.getElementById('authRow1');
 
@@ -392,8 +427,8 @@
     }
   }
 
-  // Perform Login or Signup with complete validation
-  function handleAuthSubmit(e) {
+  // Perform Login or Signup against backend /api/auth/*
+  async function handleAuthSubmit(e) {
     if (e && e.preventDefault) e.preventDefault();
     hideAuthError();
 
@@ -437,70 +472,100 @@
         return;
       }
 
-      // Successful Registration
-      currentUser = {
-        name: name,
-        email: email,
-        phone: '+91 ' + cleanPhone.slice(-10),
-        role: role,
-        loggedIn: true,
-        freePasses: 10,
-        registeredAt: new Date().toISOString()
-      };
-
-      // Store in users registry as well
       try {
-        const users = JSON.parse(localStorage.getItem('tunnelsnap_users') || '{}');
-        users[email.toLowerCase()] = currentUser;
-        localStorage.setItem('tunnelsnap_users', JSON.stringify(users));
-      } catch (err) {}
+        btnSubmitAuth.disabled = true;
+        const res = await fetch(apiUrl('/api/auth/signup'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, phone: cleanPhone, role, password })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          showAuthError(data.error || 'Could not create account.');
+          return;
+        }
 
-      localStorage.setItem('tunnelsnap_current_user', JSON.stringify(currentUser));
-      authModal.classList.remove('active');
-      renderAuthState();
+        currentUser = data.user;
+        localStorage.setItem('tunnelsnap_current_user', JSON.stringify(currentUser));
+        if (data.token) localStorage.setItem('tunnelsnap_auth_token', data.token);
+        authModal.classList.remove('active');
+        renderAuthState();
 
-      showToast(`Account Created! Welcome, ${name}. Your 10 free passes are active!`);
-      const consoleEl = document.getElementById('console');
-      if (consoleEl) consoleEl.scrollIntoView({ behavior: 'smooth' });
+        showToast(`Account Created! Welcome, ${currentUser.name}. Your 10 free passes are active!`);
+        const consoleEl = document.getElementById('console');
+        if (consoleEl) consoleEl.scrollIntoView({ behavior: 'smooth' });
+      } catch (err) {
+        showAuthError('Unable to reach authentication server. Please try again.');
+      } finally {
+        btnSubmitAuth.disabled = false;
+      }
 
     } else {
-      // Login Mode
-      let userObj = null;
       try {
-        const users = JSON.parse(localStorage.getItem('tunnelsnap_users') || '{}');
-        userObj = users[email.toLowerCase()];
-      } catch (err) {}
-
-      if (!userObj) {
-        // Fallback or demo login
-        const saved = localStorage.getItem('tunnelsnap_current_user');
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (parsed && parsed.email === email) userObj = parsed;
+        btnSubmitAuth.disabled = true;
+        const res = await fetch(apiUrl('/api/auth/login'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          showAuthError(data.error || 'Invalid email or password.');
+          return;
         }
+
+        currentUser = data.user;
+        localStorage.setItem('tunnelsnap_current_user', JSON.stringify(currentUser));
+        if (data.token) localStorage.setItem('tunnelsnap_auth_token', data.token);
+        authModal.classList.remove('active');
+        renderAuthState();
+
+        showToast(`Welcome back, ${currentUser.name}! Console unlocked.`);
+        const consoleEl = document.getElementById('console');
+        if (consoleEl) consoleEl.scrollIntoView({ behavior: 'smooth' });
+      } catch (err) {
+        showAuthError('Unable to reach authentication server. Please try again.');
+      } finally {
+        btnSubmitAuth.disabled = false;
+      }
+    }
+  }
+
+  async function completeGoogleAuth(payload) {
+    hideAuthError();
+    try {
+      const res = await fetch(apiUrl('/api/auth/google'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...payload, mode: authMode })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        showAuthError(data.error || 'Google authentication failed.');
+        if (data.code === 'GOOGLE_ACCOUNT_NOT_FOUND') {
+          openAuthModal('signup');
+          showAuthError(data.error);
+        } else if (data.code === 'GOOGLE_ACCOUNT_EXISTS') {
+          openAuthModal('login');
+          showAuthError(data.error);
+        }
+        return;
       }
 
-      if (!userObj) {
-        userObj = {
-          name: email.split('@')[0],
-          email: email,
-          phone: '',
-          role: 'Developer',
-          freePasses: 10,
-          loggedIn: true
-        };
-      } else {
-        userObj.loggedIn = true;
-      }
-
-      currentUser = userObj;
+      currentUser = data.user;
       localStorage.setItem('tunnelsnap_current_user', JSON.stringify(currentUser));
+      if (data.token) localStorage.setItem('tunnelsnap_auth_token', data.token);
       authModal.classList.remove('active');
       renderAuthState();
 
-      showToast(`Welcome back, ${currentUser.name}! Console unlocked.`);
+      const msg = data.isNewUser
+        ? `Google Sign-Up complete! Welcome, ${currentUser.name}. Your 10 free passes are active!`
+        : `Welcome back, ${currentUser.name}! Signed in with Google.`;
+      showToast(msg);
       const consoleEl = document.getElementById('console');
       if (consoleEl) consoleEl.scrollIntoView({ behavior: 'smooth' });
+    } catch (err) {
+      showAuthError('Unable to reach authentication server for Google Sign-In.');
     }
   }
 
@@ -523,7 +588,7 @@
   // Check if session is already running on the server
   async function checkExistingSession() {
     try {
-      const res = await fetch('/api/tunnel/status');
+      const res = await fetch(apiUrl('/api/tunnel/status'));
       const data = await res.json();
       if (data.active && data.url) {
         currentSession = data;
@@ -600,7 +665,7 @@
     }
 
     try {
-      const orderRes = await fetch('/api/payment/create-order', {
+      const orderRes = await fetch(apiUrl('/api/payment/create-order'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -686,7 +751,7 @@
   // Load Payment Gateway Configuration from Server
   async function loadPaymentConfig() {
     try {
-      const res = await fetch('/api/payment/config');
+      const res = await fetch(apiUrl('/api/payment/config'));
       const data = await res.json();
       currentPaymentConfig = data;
 
@@ -728,7 +793,7 @@
     const upiString = `upi://pay?pa=tunnelsnap@upi&pn=TunnelSnap&am=${price}&cu=INR&tn=TunnelPass-${minutes}min`;
     if (upiQrTarget) {
       upiQrTarget.innerHTML = '<div class="qr-spinner">Loading UPI QR...</div>';
-      fetch(`/api/qr?text=${encodeURIComponent(upiString)}&type=svg&dark=%230f172a`)
+      fetch(apiUrl(`/api/qr?text=${encodeURIComponent(upiString)}&type=svg&dark=%230f172a`))
         .then(res => res.text())
         .then(svg => {
           if (upiQrTarget) upiQrTarget.innerHTML = svg;
@@ -748,7 +813,7 @@
     btnRazorpayPay.textContent = 'Connecting to Razorpay...';
 
     try {
-      const orderRes = await fetch('/api/payment/create-order', {
+      const orderRes = await fetch(apiUrl('/api/payment/create-order'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -837,7 +902,7 @@
   // Verify and Activate Tunnel Session
   async function verifyAndActivatePayment(payload) {
     try {
-      const res = await fetch('/api/payment/verify', {
+      const res = await fetch(apiUrl('/api/payment/verify'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
@@ -909,7 +974,7 @@
     btnLaunchText.textContent = 'Establishing Secure Tunnel...';
 
     try {
-      const res = await fetch('/api/tunnel/start', {
+      const res = await fetch(apiUrl('/api/tunnel/start'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -973,8 +1038,7 @@
     updateRelayTrafficDisplay();
     updateRelayStatus('connecting', 'Connecting browser relay...');
 
-    const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const wsUrl = `${wsProtocol}//${window.location.host}/api/relay-ws?sessionId=${encodeURIComponent(sessionId)}&targetPort=${targetPort}`;
+    const wsUrl = `${wsBaseUrl()}/api/relay-ws?sessionId=${encodeURIComponent(sessionId)}&targetPort=${targetPort}`;
 
     try {
       relayWs = new WebSocket(wsUrl);
@@ -1118,7 +1182,7 @@
 
     // Render QR Code (Direct SVG)
     liveQrTarget.innerHTML = '<div class="qr-spinner">Rendering QR code...</div>';
-    fetch(`/api/qr?text=${encodeURIComponent(data.url)}&type=svg`)
+    fetch(apiUrl(`/api/qr?text=${encodeURIComponent(data.url)}&type=svg`))
       .then(res => res.text())
       .then(svg => {
         liveQrTarget.innerHTML = svg;
@@ -1193,7 +1257,7 @@
         }
 
         try {
-          await fetch('/api/tunnel/stop', { method: 'POST' });
+          await fetch(apiUrl('/api/tunnel/stop'), { method: 'POST' });
         } catch (e) {}
 
         currentSession = null;
@@ -1270,10 +1334,53 @@
     btnSubmitAuth?.addEventListener('click', handleAuthSubmit);
 
     btnGoogleLogin?.addEventListener('click', () => {
-      authEmail.value = 'google.developer@gmail.com';
-      if (authName) authName.value = 'Google Developer';
-      if (authPhone) authPhone.value = '9876543210';
-      handleAuthSubmit();
+      hideAuthError();
+      if (googleClientId && window.google && window.google.accounts && window.google.accounts.id) {
+        window.google.accounts.id.initialize({
+          client_id: googleClientId,
+          callback: (response) => {
+            if (response && response.credential) {
+              completeGoogleAuth({ idToken: response.credential });
+            }
+          }
+        });
+        window.google.accounts.id.prompt();
+        return;
+      }
+
+      // Clean inline Google Account input when GOOGLE_CLIENT_ID is not yet configured
+      const googleBox = document.getElementById('googleFallbackBox');
+      const googleTitle = document.getElementById('googleFallbackTitle');
+      const googleNameInput = document.getElementById('googleFallbackName');
+      const googleEmailInput = document.getElementById('googleFallbackEmail');
+      if (googleBox) {
+        const isOpen = googleBox.style.display === 'flex';
+        googleBox.style.display = isOpen ? 'none' : 'flex';
+        if (googleTitle) {
+          googleTitle.textContent = authMode === 'signup'
+            ? 'Sign up with your Google account (New User)'
+            : 'Log in with your Google account (Existing User)';
+        }
+        if (googleNameInput) {
+          googleNameInput.style.display = authMode === 'signup' ? 'block' : 'none';
+        }
+        if (!isOpen && googleEmailInput) googleEmailInput.focus();
+      }
+    });
+
+    const btnGoogleFallbackConfirm = document.getElementById('btnGoogleFallbackConfirm');
+    btnGoogleFallbackConfirm?.addEventListener('click', () => {
+      const gEmail = document.getElementById('googleFallbackEmail')?.value.trim() || '';
+      const gName = document.getElementById('googleFallbackName')?.value.trim() || '';
+      if (!gEmail || !gEmail.includes('@')) {
+        showAuthError('Please enter a valid Google email address.');
+        return;
+      }
+      if (authMode === 'signup' && (!gName || gName.length < 2)) {
+        showAuthError('Please enter your full name to create a new Google-linked account.');
+        return;
+      }
+      completeGoogleAuth({ email: gEmail, name: gName });
     });
 
     btnCloseAuthModal?.addEventListener('click', () => {

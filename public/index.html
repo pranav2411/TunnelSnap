@@ -19,6 +19,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Red+Rose:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=5.8">
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
   <div class="scroll-progress-bar" id="scrollProgressBar"></div>
@@ -1155,7 +1156,7 @@
         <div class="auth-row-2col" id="authRow2">
           <div class="auth-field" id="authEmailField">
             <label>Email Address <span class="req-star">*</span></label>
-            <input type="email" id="authEmail" placeholder="developer@company.com" required value="developer@test.com" autocomplete="email">
+            <input type="email" id="authEmail" placeholder="you@company.com" required autocomplete="email">
           </div>
 
           <div class="auth-field" id="authRoleField" style="display: none;">
@@ -1174,7 +1175,7 @@
         <div class="auth-row-2col" id="authRow3">
           <div class="auth-field" id="authPasswordField">
             <label>Password <span class="req-star">*</span></label>
-            <input type="password" id="authPassword" placeholder="••••••••" required value="password123" autocomplete="current-password">
+            <input type="password" id="authPassword" placeholder="••••••••" required autocomplete="current-password">
           </div>
 
           <div class="auth-field" id="authConfirmField" style="display: none;">
@@ -1197,6 +1198,14 @@
           <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.8-2.4 3.65v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.14z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.26v3.15C3.25 21.36 7.33 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.26C.46 8.16 0 9.94 0 12s.46 3.84 1.26 5.42l4.02-3.15z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.25 2.64 1.26 6.58l4.02 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/></svg>
           <span id="btnGoogleText">Continue with Google</span>
         </button>
+
+        <!-- Inline Google Account Fallback (Shown when GOOGLE_CLIENT_ID is not configured) -->
+        <div id="googleFallbackBox" style="display: none; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; gap: 8px; flex-direction: column;">
+          <div style="font-size: 0.75rem; font-weight: 700; color: #0f172a;" id="googleFallbackTitle">Enter your Google account details</div>
+          <input type="email" id="googleFallbackEmail" placeholder="yourname@gmail.com" style="background:#fff; border:1px solid #e2e8f0; border-radius:6px; padding:7px 10px; font-size:0.84rem; color:#0f172a;">
+          <input type="text" id="googleFallbackName" placeholder="Full Name (for new accounts)" style="background:#fff; border:1px solid #e2e8f0; border-radius:6px; padding:7px 10px; font-size:0.84rem; color:#0f172a;">
+          <button type="button" id="btnGoogleFallbackConfirm" class="auth-submit-btn" style="padding: 8px; font-size: 0.82rem;">Verify Google Account &rarr;</button>
+        </div>
 
         <p class="auth-switch-note" id="authSwitchNote">
           <span id="authSwitchPrompt">Don't have an account?</span> 
