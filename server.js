@@ -818,6 +818,11 @@ app.post('/api/payment/verify', async (req, res) => {
   }
 });
 
+// 404 Fallback for unmatched routes
+app.use((req, res) => {
+  res.status(404).sendFile(path.join(__dirname, 'public', '404.html'));
+});
+
 // Start host server
 server.listen(PORT, '0.0.0.0', () => {
   console.log('\n======================================================');
