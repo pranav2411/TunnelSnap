@@ -621,29 +621,42 @@ app.post('/api/auth/login', (req, res) => {
 
 app.post('/api/auth/google', async (req, res) => {
   try {
-    const { idToken, email: rawEmail, name: rawName, mode } = req.body || {};
+    const { idToken, accessToken, mode } = req.body || {};
     const authFlow = mode === 'signup' ? 'signup' : 'login';
+
+    if (!GOOGLE_CLIENT_ID) {
+      return res.status(503).json({
+        success: false,
+        error: 'Google Sign-In is not configured on the server yet. Add GOOGLE_CLIENT_ID to Render environment variables.'
+      });
+    }
 
     let verifiedEmail = '';
     let verifiedName = '';
 
-    if (idToken) {
+    if (accessToken) {
+      const userInfoResp = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+        headers: { Authorization: `Bearer ${accessToken}` }
+      });
+      if (!userInfoResp.ok) {
+        return res.status(401).json({ success: false, error: 'Google account verification failed.' });
+      }
+      const payload = await userInfoResp.json();
+      verifiedEmail = String(payload.email || '').trim().toLowerCase();
+      verifiedName = String(payload.name || (verifiedEmail ? verifiedEmail.split('@')[0] : '')).trim();
+    } else if (idToken) {
       const tokenResp = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(idToken)}`);
       if (!tokenResp.ok) {
         return res.status(401).json({ success: false, error: 'Google token verification failed.' });
       }
       const payload = await tokenResp.json();
-      if (GOOGLE_CLIENT_ID && payload.aud !== GOOGLE_CLIENT_ID) {
+      if (payload.aud !== GOOGLE_CLIENT_ID) {
         return res.status(401).json({ success: false, error: 'Google token audience mismatch.' });
       }
       verifiedEmail = String(payload.email || '').trim().toLowerCase();
-      verifiedName = String(payload.name || verifiedEmail.split('@')[0]).trim();
-    } else if (!GOOGLE_CLIENT_ID) {
-      // Fallback when GOOGLE_CLIENT_ID is not yet configured in environment
-      verifiedEmail = String(rawEmail || '').trim().toLowerCase();
-      verifiedName = String(rawName || (verifiedEmail ? verifiedEmail.split('@')[0] : '')).trim();
+      verifiedName = String(payload.name || (verifiedEmail ? verifiedEmail.split('@')[0] : '')).trim();
     } else {
-      return res.status(400).json({ success: false, error: 'Missing Google ID token.' });
+      return res.status(400).json({ success: false, error: 'Missing Google authentication token.' });
     }
 
     if (!verifiedEmail || !verifiedEmail.includes('@')) {

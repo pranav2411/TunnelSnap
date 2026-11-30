@@ -1334,54 +1334,31 @@
     authForm?.addEventListener('submit', handleAuthSubmit);
     btnSubmitAuth?.addEventListener('click', handleAuthSubmit);
 
-    btnGoogleLogin?.addEventListener('click', () => {
+    btnGoogleLogin?.addEventListener('click', async () => {
       hideAuthError();
-      if (googleClientId && window.google && window.google.accounts && window.google.accounts.id) {
-        window.google.accounts.id.initialize({
-          client_id: googleClientId,
-          callback: (response) => {
-            if (response && response.credential) {
-              completeGoogleAuth({ idToken: response.credential });
-            }
+      if (!googleClientId) {
+        await loadAuthConfig();
+      }
+      if (!googleClientId) {
+        showAuthError('Google Sign-In is not configured yet. Add GOOGLE_CLIENT_ID to your Render environment variables.');
+        return;
+      }
+      if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
+        showAuthError('Google Sign-In script is still loading. Please try again in a moment.');
+        return;
+      }
+      const tokenClient = window.google.accounts.oauth2.initTokenClient({
+        client_id: googleClientId,
+        scope: 'openid email profile',
+        callback: (tokenResponse) => {
+          if (tokenResponse && tokenResponse.access_token) {
+            completeGoogleAuth({ accessToken: tokenResponse.access_token });
+          } else if (tokenResponse && tokenResponse.error) {
+            showAuthError('Google Sign-In was cancelled or failed.');
           }
-        });
-        window.google.accounts.id.prompt();
-        return;
-      }
-
-      // Clean inline Google Account input when GOOGLE_CLIENT_ID is not yet configured
-      const googleBox = document.getElementById('googleFallbackBox');
-      const googleTitle = document.getElementById('googleFallbackTitle');
-      const googleNameInput = document.getElementById('googleFallbackName');
-      const googleEmailInput = document.getElementById('googleFallbackEmail');
-      if (googleBox) {
-        const isOpen = googleBox.style.display === 'flex';
-        googleBox.style.display = isOpen ? 'none' : 'flex';
-        if (googleTitle) {
-          googleTitle.textContent = authMode === 'signup'
-            ? 'Sign up with your Google account (New User)'
-            : 'Log in with your Google account (Existing User)';
         }
-        if (googleNameInput) {
-          googleNameInput.style.display = authMode === 'signup' ? 'block' : 'none';
-        }
-        if (!isOpen && googleEmailInput) googleEmailInput.focus();
-      }
-    });
-
-    const btnGoogleFallbackConfirm = document.getElementById('btnGoogleFallbackConfirm');
-    btnGoogleFallbackConfirm?.addEventListener('click', () => {
-      const gEmail = document.getElementById('googleFallbackEmail')?.value.trim() || '';
-      const gName = document.getElementById('googleFallbackName')?.value.trim() || '';
-      if (!gEmail || !gEmail.includes('@')) {
-        showAuthError('Please enter a valid Google email address.');
-        return;
-      }
-      if (authMode === 'signup' && (!gName || gName.length < 2)) {
-        showAuthError('Please enter your full name to create a new Google-linked account.');
-        return;
-      }
-      completeGoogleAuth({ email: gEmail, name: gName });
+      });
+      tokenClient.requestAccessToken({ prompt: 'select_account' });
     });
 
     btnCloseAuthModal?.addEventListener('click', () => {
