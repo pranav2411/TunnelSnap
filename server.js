@@ -146,7 +146,7 @@ wss.on('connection', (ws, req) => {
             Object.entries(data.headers).forEach(([k, v]) => {
               const lower = k.toLowerCase();
               if (!['content-encoding', 'transfer-encoding', 'connection', 'content-length'].includes(lower)) {
-                try { pending.res.setHeader(k, v); } catch (e) {}
+                try { pending.res.setHeader(k, v); } catch (e) { }
               }
             });
           }
@@ -496,7 +496,7 @@ function stopActiveSession(reason = 'expired') {
       activeSession.process.kill('SIGTERM');
       setTimeout(() => {
         if (activeSession.process) {
-          try { activeSession.process.kill('SIGKILL'); } catch (e) {}
+          try { activeSession.process.kill('SIGKILL'); } catch (e) { }
         }
       }, 1000);
     } catch (e) {
@@ -535,7 +535,7 @@ function tryBoreTunnel(targetPort) {
     const timer = setTimeout(() => {
       if (!resolved) {
         resolved = true;
-        try { proc.kill(); } catch (e) {}
+        try { proc.kill(); } catch (e) { }
         reject(new Error('Timed out waiting for bore edge server'));
       }
     }, 8000);
@@ -606,7 +606,7 @@ function tryLocalTunnel(targetPort) {
           provider: 'TunnelSnap Global Edge (Direct)',
           process: {
             kill: () => {
-              try { tunnel.close(); } catch (e) {}
+              try { tunnel.close(); } catch (e) { }
             }
           }
         });
@@ -1011,24 +1011,29 @@ app.get('/api/check-health', (req, res) => {
 // REST API: Get current Tunnel Session Status
 app.get('/api/tunnel/status', (req, res) => {
   const now = Date.now();
+  const requestedId = req.query.sessionId ? String(req.query.sessionId) : '';
+  const target = (requestedId && activeSessions.get(requestedId)) || activeSession;
   let remainingSeconds = 0;
 
-  if (activeSession.active && activeSession.expiresAt) {
-    remainingSeconds = Math.max(0, Math.round((activeSession.expiresAt - now) / 1000));
+  if (target && target.active && target.expiresAt) {
+    remainingSeconds = Math.max(0, Math.round((target.expiresAt - now) / 1000));
     if (remainingSeconds <= 0) {
       stopActiveSession('expired');
+      if (target.id) activeSessions.delete(target.id);
     }
   }
 
   res.json({
-    active: activeSession.active,
-    url: activeSession.url,
-    provider: activeSession.provider,
-    targetPort: activeSession.targetPort,
-    durationMinutes: activeSession.durationMinutes,
-    startedAt: activeSession.startedAt,
-    expiresAt: activeSession.expiresAt,
-    remainingSeconds: remainingSeconds
+    active: Boolean(target && target.active && remainingSeconds > 0),
+    sessionId: target ? target.id : null,
+    url: target ? target.url : null,
+    provider: target ? target.provider : null,
+    targetPort: target ? target.targetPort : null,
+    durationMinutes: target ? target.durationMinutes : null,
+    startedAt: target ? target.startedAt : null,
+    expiresAt: target ? target.expiresAt : null,
+    remainingSeconds: remainingSeconds,
+    terminalCommand: target ? target.terminalCommand : null
   });
 });
 

@@ -766,22 +766,46 @@
     });
   }
 
-  // Check if session is already running on the server
+  // Check if session is already running on the server (or saved in localStorage)
   async function checkExistingSession() {
+    let saved = null;
     try {
-      const res = await fetch(apiUrl('/api/tunnel/status'));
+      const raw = localStorage.getItem('tunnelsnap_active_session');
+      if (raw) saved = JSON.parse(raw);
+    } catch (e) {}
+
+    try {
+      const query = saved && saved.sessionId ? `?sessionId=${encodeURIComponent(saved.sessionId)}` : '';
+      const res = await fetch(apiUrl(`/api/tunnel/status${query}`));
       const data = await res.json();
       if (data.active && data.url) {
         currentSession = data;
         selectedPort = data.targetPort;
-        portInput.value = data.targetPort;
-        totalSessionSecs = data.durationMinutes * 60;
+        if (portInput) portInput.value = data.targetPort;
+        totalSessionSecs = (data.durationMinutes || 5) * 60;
         remainingSecs = data.remainingSeconds;
         renderActiveSession(data);
+        return;
       }
     } catch (e) {
       console.error(e);
     }
+
+    // If Render restarted while timer is still valid, restore locally & re-connect relay
+    if (saved && saved.expiresAt && saved.expiresAt > Date.now()) {
+      const rem = Math.round((saved.expiresAt - Date.now()) / 1000);
+      if (rem > 5) {
+        saved.remainingSeconds = rem;
+        currentSession = saved;
+        selectedPort = saved.targetPort || 3000;
+        if (portInput) portInput.value = selectedPort;
+        totalSessionSecs = (saved.durationMinutes || 5) * 60;
+        remainingSecs = rem;
+        renderActiveSession(saved);
+        return;
+      }
+    }
+    localStorage.removeItem('tunnelsnap_active_session');
   }
 
   async function scanAndShowLocalServers() {
@@ -1468,6 +1492,9 @@
 
   // Render Active Session UI
   function renderActiveSession(data) {
+    try {
+      localStorage.setItem('tunnelsnap_active_session', JSON.stringify(data));
+    } catch (e) {}
     expiredSessionCard.style.display = 'none';
     activeSessionCard.style.display = 'block';
 
@@ -1590,6 +1617,7 @@
         } catch (e) {}
 
         currentSession = null;
+        localStorage.removeItem('tunnelsnap_active_session');
         activeSessionCard.style.display = 'none';
         expiredSessionCard.style.display = 'block';
         showToast('Access revoked immediately.');
