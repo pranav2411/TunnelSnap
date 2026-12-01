@@ -441,6 +441,127 @@ body.is-desktop-app .active-session-card {
   animation: heroCardIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* Discovered Running Local Servers Panel */
+.discovered-ports-panel {
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 16px 20px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow-md);
+  animation: heroSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.discovered-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.discovered-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  color: var(--text-primary);
+}
+
+.discovered-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px;
+}
+
+.discovered-server-card {
+  background: #f8fafc;
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.discovered-server-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary-border);
+  background: #ffffff;
+  box-shadow: var(--shadow-sm);
+}
+
+.ds-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ds-port-pill {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--primary-color);
+  background: var(--primary-light);
+  border: 1px solid var(--primary-border);
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.ds-proc-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #059669;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.ds-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ds-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.ds-btn {
+  flex: 1;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid var(--border-light);
+  background: #ffffff;
+  color: var(--text-primary);
+  transition: all 0.15s ease;
+}
+
+.ds-btn:hover {
+  border-color: var(--primary-border);
+  color: var(--primary-color);
+}
+
+.ds-btn.launch {
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+  color: #ffffff;
+}
+
+.ds-btn.launch:hover {
+  background: var(--primary-hover);
+  color: #ffffff;
+}
+
 .os-dl-pill {
   display: inline-flex;
   align-items: center;

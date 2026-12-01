@@ -784,6 +784,84 @@
     }
   }
 
+  async function scanAndShowLocalServers() {
+    const panel = document.getElementById('discoveredPortsPanel');
+    const grid = document.getElementById('discoveredPortsGrid');
+    const summary = document.getElementById('discoveredSummary');
+    if (!panel || !grid || !summary) return;
+
+    panel.style.display = 'block';
+    summary.textContent = 'Scanning active localhost servers...';
+    grid.innerHTML = '';
+    if (btnRefreshHealth) {
+      btnRefreshHealth.disabled = true;
+      btnRefreshHealth.textContent = 'Scanning...';
+    }
+
+    let servers = [];
+    try {
+      if (window.tunnelSnapDesktop && typeof window.tunnelSnapDesktop.scanPorts === 'function') {
+        const res = await window.tunnelSnapDesktop.scanPorts();
+        if (res && res.ok) servers = res.servers || [];
+      } else {
+        const common = [3000, 3001, 4050, 5000, 5173, 8000, 8080];
+        await Promise.all(common.map(async (p) => {
+          try {
+            const ctrl = new AbortController();
+            const t = setTimeout(() => ctrl.abort(), 500);
+            await fetch(`http://127.0.0.1:${p}`, { mode: 'no-cors', signal: ctrl.signal });
+            clearTimeout(t);
+            servers.push({ port: p, process: 'Local Server', title: `Running on :${p}` });
+          } catch (e) {}
+        }));
+        servers.sort((a, b) => a.port - b.port);
+      }
+    } catch (err) {}
+
+    if (btnRefreshHealth) {
+      btnRefreshHealth.disabled = false;
+      btnRefreshHealth.textContent = 'Check Server';
+    }
+
+    if (servers.length === 0) {
+      summary.textContent = 'No active localhost servers detected';
+      grid.innerHTML = '<div style="font-size:0.82rem; color:#64748b; grid-column:1/-1;">Start a local dev server (e.g. <code>npm run dev</code> on port 3000) and click <strong>Check Server</strong> again.</div>';
+      return;
+    }
+
+    summary.textContent = `Found ${servers.length} running local server${servers.length === 1 ? '' : 's'}`;
+    grid.innerHTML = '';
+    servers.forEach((srv) => {
+      const card = document.createElement('div');
+      card.className = 'discovered-server-card';
+      card.innerHTML = `
+        <div class="ds-top">
+          <span class="ds-port-pill">:${srv.port}</span>
+          <span class="ds-proc-tag">${srv.process || 'Running'}</span>
+        </div>
+        <div class="ds-title" title="${srv.title || ''}">${srv.title || `localhost:${srv.port}`}</div>
+        <div class="ds-actions">
+          <button type="button" class="ds-btn js-select-port">Select</button>
+          <button type="button" class="ds-btn launch js-launch-port">Launch &rarr;</button>
+        </div>
+      `;
+      card.querySelector('.js-select-port')?.addEventListener('click', () => {
+        selectedPort = srv.port;
+        if (portInput) portInput.value = srv.port;
+        portChips.forEach(c => c.classList.toggle('active', parseInt(c.dataset.port, 10) === srv.port));
+        checkTargetHealth();
+        showToast(`Selected localhost:${srv.port}`);
+      });
+      card.querySelector('.js-launch-port')?.addEventListener('click', () => {
+        selectedPort = srv.port;
+        if (portInput) portInput.value = srv.port;
+        portChips.forEach(c => c.classList.toggle('active', parseInt(c.dataset.port, 10) === srv.port));
+        handleLaunchClick();
+      });
+      grid.appendChild(card);
+    });
+  }
+
   // Ping Localhost Port (Probed directly from the developer's browser)
   async function checkTargetHealth() {
     selectedPort = parseInt(portInput.value, 10) || 3000;
@@ -1682,7 +1760,11 @@
 
     portInput?.addEventListener('change', checkTargetHealth);
     btnPingLocal?.addEventListener('click', checkTargetHealth);
-    btnRefreshHealth?.addEventListener('click', checkTargetHealth);
+    btnRefreshHealth?.addEventListener('click', scanAndShowLocalServers);
+    document.getElementById('btnCloseDiscovered')?.addEventListener('click', () => {
+      const panel = document.getElementById('discoveredPortsPanel');
+      if (panel) panel.style.display = 'none';
+    });
 
     // Port Presets
     portChips.forEach(chip => {

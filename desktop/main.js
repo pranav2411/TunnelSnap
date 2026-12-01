@@ -1,6 +1,8 @@
 const { app, BrowserWindow, ipcMain, shell } = require('electron');
 const path = require('path');
 const http = require('http');
+const net = require('net');
+const { exec } = require('child_process');
 
 const APP_URL = process.env.TUNNELSNAP_APP_URL || 'https://tunnel-snap.vercel.app';
 
@@ -139,6 +141,113 @@ ipcMain.handle('tunnelsnap-fetch-local', async (_event, payload) => {
       resolve({ ok: false, error: err.message || 'Invalid local request' });
     }
   });
+});
+
+// Scan active listening localhost ports on Mac/Windows/Linux
+function probeHttpTitle(port) {
+  return new Promise((resolve) => {
+    const req = http.get({ hostname: '127.0.0.1', port, path: '/', timeout: 450 }, (res) => {
+      let raw = '';
+      res.setEncoding('utf8');
+      res.on('data', (chunk) => {
+        if (raw.length < 4096) raw += chunk;
+      });
+      res.on('end', () => {
+        const m = raw.match(/<title[^>]*>([^<]+)<\/title>/i);
+        resolve({
+          isHttp: true,
+          status: res.statusCode || 200,
+          title: m ? m[1].trim().slice(0, 48) : `HTTP ${res.statusCode || 200} Server`
+        });
+      });
+    });
+    req.on('error', () => resolve({ isHttp: false, status: null, title: 'TCP Service' }));
+    req.on('timeout', () => {
+      req.destroy();
+      resolve({ isHttp: false, status: null, title: 'TCP Service' });
+    });
+  });
+}
+
+function checkTcpPort(port) {
+  return new Promise((resolve) => {
+    const sock = net.createConnection({ host: '127.0.0.1', port });
+    const timer = setTimeout(() => {
+      sock.destroy();
+      resolve(false);
+    }, 250);
+    sock.on('connect', () => {
+      clearTimeout(timer);
+      sock.destroy();
+      resolve(true);
+    });
+    sock.on('error', () => {
+      clearTimeout(timer);
+      resolve(false);
+    });
+  });
+}
+
+ipcMain.handle('tunnelsnap-scan-ports', async () => {
+  const portMap = new Map();
+
+  // 1. OS-level listening ports (lsof on Mac/Linux, netstat on Windows)
+  await new Promise((resolve) => {
+    const cmd = process.platform === 'win32'
+      ? 'netstat -ano -p TCP'
+      : 'lsof -iTCP -sTCP:LISTEN -P -n';
+    exec(cmd, { timeout: 2500 }, (err, stdout) => {
+      if (!err && stdout) {
+        stdout.split(/\r?\n/).forEach((line) => {
+          if (process.platform === 'win32') {
+            if (!/LISTENING/i.test(line)) return;
+            const m = line.match(/(?:127\.0\.0\.1|0\.0\.0\.0|\[::\]):(\d+)/);
+            if (m) {
+              const p = parseInt(m[1], 10);
+              if (p >= 80 && p <= 65000) portMap.set(p, { port: p, process: 'Local Server' });
+            }
+          } else {
+            const proc = line.trim().split(/\s+/)[0] || 'Local Server';
+            const m = line.match(/(?:127\.0\.0\.1|localhost|\*|\[::1?\]):(\d+)\s+\(LISTEN\)/);
+            if (m) {
+              const p = parseInt(m[1], 10);
+              if (p >= 80 && p <= 65000 && !['ControlCe', 'rapportd', 'AirPlayXP'].includes(proc)) {
+                portMap.set(p, { port: p, process: proc });
+              }
+            }
+          }
+        });
+      }
+      resolve();
+    });
+  });
+
+  // 2. Also probe common dev ports directly
+  const commonPorts = [3000, 3001, 4000, 4200, 5000, 5173, 5174, 8000, 8080, 8888, 9000];
+  await Promise.all(commonPorts.map(async (p) => {
+    if (!portMap.has(p) && await checkTcpPort(p)) {
+      portMap.set(p, { port: p, process: 'Dev Server' });
+    }
+  }));
+
+  // 3. Enrich with HTTP <title>
+  const results = await Promise.all(
+    Array.from(portMap.values())
+      .sort((a, b) => a.port - b.port)
+      .slice(0, 12)
+      .map(async (item) => {
+        const info = await probeHttpTitle(item.port);
+        return {
+          port: item.port,
+          process: item.process,
+          isHttp: info.isHttp,
+          status: info.status,
+          title: info.title
+        };
+      })
+  );
+
+  return { ok: true, servers: results };
 });
 
 app.whenReady().then(() => {
