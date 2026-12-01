@@ -132,7 +132,13 @@
 
         <div class="hero-actions">
           <a href="#console" class="hero-btn-primary" id="btnHeroCta">Open Developer Console &rarr;</a>
-          <a href="#how-it-works" class="hero-btn-secondary">See How It Works</a>
+          <a href="https://github.com/pranav2411/TunnelSnap/releases/latest" target="_blank" rel="noopener" class="hero-btn-secondary" id="btnHeroDownload">Download Desktop App (.dmg / .exe)</a>
+        </div>
+
+        <div class="hero-download-os-row">
+          <span>Direct Installers:</span>
+          <a href="https://github.com/pranav2411/TunnelSnap/releases/latest/download/TunnelSnap-macOS.dmg" target="_blank" rel="noopener" class="os-dl-pill" id="dlMacHero">macOS (.dmg)</a>
+          <a href="https://github.com/pranav2411/TunnelSnap/releases/latest/download/TunnelSnap-Windows-Setup.exe" target="_blank" rel="noopener" class="os-dl-pill" id="dlWinHero">Windows (.exe)</a>
         </div>
 
         <div class="hero-trust-row">
@@ -998,14 +1004,16 @@
                 <!-- Option 2: Terminal Background Command (For CLI devs / background running) -->
                 <div class="bridge-panel" id="panelTerminalCommand" style="display: none;">
                   <div class="terminal-cli-explainer">
-                    Open your Terminal and paste this 1-line command for port <strong id="terminalPortLabel">3000</strong> (works with Next.js, Vite, Flask &amp; any local app):
+                    Open your Terminal and paste this 1-line command for port <strong
+                      id="terminalPortLabel">3000</strong> (works with Next.js, Vite, Flask &amp; any local app):
                   </div>
                   <div class="terminal-box" style="margin-top: 8px; margin-bottom: 8px;">
                     <div class="terminal-header">
                       <span id="terminalCmdTitle">Mac / Linux Terminal (Node.js 16+)</span>
                       <button class="btn-copy-code" id="btnCopyTerminalCmd" type="button">Copy Command</button>
                     </div>
-                    <code id="terminalSnippetCode">curl -sSL https://tunnelsnap-backend.onrender.com/cli/session?port=3000 | node</code>
+                    <code
+                      id="terminalSnippetCode">curl -sSL https://tunnelsnap-backend.onrender.com/cli/session?port=3000 | node</code>
                   </div>
                   <div class="terminal-alt-row">
                     <span>Windows PowerShell:</span>
@@ -1104,7 +1112,10 @@
             <li>&#10003; Up to 3-hour auto-expiring sessions</li>
             <li>&#10003; Extend time on the fly for free</li>
           </ul>
-          <a href="#console" class="tier-cta-btn primary">Launch in Console</a>
+          <div class="desktop-dl-btn-group">
+            <a href="https://github.com/pranav2411/TunnelSnap/releases/latest/download/TunnelSnap-macOS.dmg" target="_blank" rel="noopener" class="tier-cta-btn primary">Download Mac (.dmg)</a>
+            <a href="https://github.com/pranav2411/TunnelSnap/releases/latest/download/TunnelSnap-Windows-Setup.exe" target="_blank" rel="noopener" class="tier-cta-btn secondary">Download Windows (.exe)</a>
+          </div>
         </div>
 
         <!-- Card 3: CLI -->

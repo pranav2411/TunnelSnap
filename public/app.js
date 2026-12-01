@@ -1851,10 +1851,33 @@
     else if (hash === '#contact') openLegalModal('contact');
   }
 
+  function highlightOsDownload() {
+    const ua = navigator.userAgent || '';
+    const isWin = /Windows/i.test(ua);
+    const isMac = /Macintosh|Mac OS X/i.test(ua);
+    const dlMac = document.getElementById('dlMacHero');
+    const dlWin = document.getElementById('dlWinHero');
+    const btnHeroDownload = document.getElementById('btnHeroDownload');
+    if (isWin && dlWin) {
+      dlWin.classList.add('recommended');
+      if (btnHeroDownload) {
+        btnHeroDownload.textContent = 'Download for Windows (.exe)';
+        btnHeroDownload.href = dlWin.href;
+      }
+    } else if (isMac && dlMac) {
+      dlMac.classList.add('recommended');
+      if (btnHeroDownload) {
+        btnHeroDownload.textContent = 'Download for Mac (.dmg)';
+        btnHeroDownload.href = dlMac.href;
+      }
+    }
+  }
+
   // DOM Ready
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
+    document.addEventListener('DOMContentLoaded', () => { highlightOsDownload(); init(); });
   } else {
+    highlightOsDownload();
     init();
   }
 })();

@@ -322,6 +322,45 @@ body {
   color: var(--text-muted);
 }
 
+.hero-download-os-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.os-dl-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  color: var(--text-primary);
+  text-decoration: none;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  transition: all 0.15s ease;
+}
+
+.os-dl-pill:hover,
+.os-dl-pill.recommended {
+  background: var(--primary-light);
+  border-color: var(--primary-border);
+  color: var(--primary-color);
+}
+
+.desktop-dl-btn-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .hero-visual-col {
   width: 100%;
 }
