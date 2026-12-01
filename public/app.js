@@ -1588,7 +1588,7 @@
       const res = await fetch(apiUrl('/api/tunnel/extend'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ addMinutes })
+        body: JSON.stringify({ addMinutes, sessionId: currentSession.sessionId })
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
@@ -1617,7 +1617,11 @@
         }
 
         try {
-          await fetch(apiUrl('/api/tunnel/stop'), { method: 'POST' });
+          await fetch(apiUrl('/api/tunnel/stop'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sessionId: currentSession ? currentSession.sessionId : null })
+          });
         } catch (e) {}
 
         currentSession = null;

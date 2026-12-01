@@ -1129,14 +1129,16 @@ app.post('/api/tunnel/start', async (req, res) => {
 
 // REST API: Extend Active Session (+ minutes)
 app.post('/api/tunnel/extend', (req, res) => {
-  if (!activeSession.active) {
+  const requestedId = req.body && req.body.sessionId ? String(req.body.sessionId) : '';
+  const target = (requestedId && activeSessions.get(requestedId)) || activeSession;
+  if (!target || !target.active) {
     return res.status(400).json({ error: 'No active tunnel session to extend' });
   }
 
   const addMinutes = parseInt(req.body.addMinutes, 10) || 5;
   const now = Date.now();
-  const currentRemaining = Math.max(0, activeSession.expiresAt - now);
-  const newDuration = activeSession.durationMinutes + addMinutes;
+  const currentRemaining = Math.max(0, target.expiresAt - now);
+  const newDuration = target.durationMinutes + addMinutes;
 
   if (newDuration > 180) {
     return res.status(400).json({ error: 'Maximum session limit is 3 hours (180 minutes)' });
@@ -1144,11 +1146,14 @@ app.post('/api/tunnel/extend', (req, res) => {
 
   const newExpiresAt = now + currentRemaining + addMinutes * 60 * 1000;
 
-  clearTimeout(activeSession.timerId);
-  activeSession.expiresAt = newExpiresAt;
-  activeSession.durationMinutes = newDuration;
-  activeSession.timerId = setTimeout(() => {
-    stopActiveSession('expired');
+  clearTimeout(target.timerId);
+  target.expiresAt = newExpiresAt;
+  target.durationMinutes = newDuration;
+  target.timerId = setTimeout(() => {
+    target.active = false;
+    if (target.ws) { try { target.ws.close(); } catch (e) {} }
+    if (target.id) activeSessions.delete(target.id);
+    if (activeSession === target) stopActiveSession('expired');
   }, newExpiresAt - now);
 
   const remainingSeconds = Math.round((newExpiresAt - now) / 1000);
@@ -1157,7 +1162,7 @@ app.post('/api/tunnel/extend', (req, res) => {
     clientIp: 'Host Machine',
     device: 'Time Extension',
     deviceType: 'system',
-    target: activeSession.url,
+    target: target.url,
     action: `Added +${addMinutes} min (${Math.round(remainingSeconds / 60)} min remaining)`
   });
 
@@ -1170,8 +1175,14 @@ app.post('/api/tunnel/extend', (req, res) => {
 
 // REST API: Stop Tunnel Session Manually
 app.post('/api/tunnel/stop', (req, res) => {
-  if (activeSession.active) {
-    stopActiveSession('manual_stop');
+  const requestedId = req.body && req.body.sessionId ? String(req.body.sessionId) : '';
+  const target = (requestedId && activeSessions.get(requestedId)) || activeSession;
+  if (target && target.active) {
+    target.active = false;
+    clearTimeout(target.timerId);
+    if (target.ws) { try { target.ws.close(); } catch (e) {} }
+    if (target.id) activeSessions.delete(target.id);
+    if (activeSession === target) stopActiveSession('manual_stop');
     res.json({ success: true, message: 'Session stopped and access revoked' });
   } else {
     res.json({ success: true, message: 'No active session' });
