@@ -315,25 +315,18 @@
   }
 
   function updateCreditsDisplay() {
-    const passes = currentUser ? (currentUser.freePasses ?? 10) : 10;
-    navCreditsText.textContent = `${passes} Free Passes Active`;
-    activePassCountLabel.textContent = `${passes} Free Passes`;
-    trialPassCountText.textContent = `${passes} of 10 Passes Remaining`;
-    trialBarFill.style.width = `${(passes / 10) * 100}%`;
+    if (navCreditsText) navCreditsText.textContent = '100% Free Unlimited';
+    if (activePassCountLabel) activePassCountLabel.textContent = 'Unlimited Free Access';
+    if (trialPassCountText) trialPassCountText.textContent = 'All durations (5m – 3h) unlocked';
+    if (trialBarFill) trialBarFill.style.width = '100%';
 
-    if (passes <= 0) {
-      badge5min.textContent = 'STANDARD';
-      badge5min.className = 'opt-badge';
-      price5min.innerHTML = '₹5';
-      const opt5 = document.querySelector('.price-option[data-minutes="5"]');
-      if (opt5) opt5.dataset.price = '5';
-    } else {
-      badge5min.textContent = 'FREE PASS';
+    if (badge5min) {
+      badge5min.textContent = 'FREE';
       badge5min.className = 'opt-badge free-badge';
-      price5min.innerHTML = '₹0 <span>(Trial Pass)</span>';
-      const opt5 = document.querySelector('.price-option[data-minutes="5"]');
-      if (opt5) opt5.dataset.price = '0';
     }
+    if (price5min) price5min.textContent = 'FREE';
+    const opt5 = document.querySelector('.price-option[data-minutes="5"]');
+    if (opt5) opt5.dataset.price = '0';
 
     updateLaunchButtonText();
   }
@@ -365,7 +358,7 @@
       tabModeSignup.classList.add('active');
       tabModeLogin.classList.remove('active');
       authModalTitle.textContent = 'Create Free Account';
-      authModalSubtitle.textContent = 'Sign up to get your 10 Free Passes and unlock the developer console.';
+      authModalSubtitle.textContent = 'Sign up to unlock unlimited free localhost tunnels.';
       
       // Show Signup Fields
       if (authRow1) authRow1.style.display = 'grid';
@@ -375,7 +368,7 @@
       if (authConfirmField) authConfirmField.style.display = 'flex';
       if (authLinksRow) authLinksRow.style.display = 'none';
 
-      btnSubmitAuth.textContent = 'Create Account (Get 10 Free Passes) ->';
+      btnSubmitAuth.textContent = 'Create Free Account ->';
       btnGoogleText.textContent = 'Sign up with Google';
       
       if (authSwitchPrompt) authSwitchPrompt.textContent = 'Already have an account?';
@@ -486,7 +479,7 @@
         authModal.classList.remove('active');
         renderAuthState();
 
-        showToast(`Account Created! Welcome, ${currentUser.name}. Your 10 free passes are active!`);
+        showToast(`Account Created! Welcome, ${currentUser.name}. Unlimited free tunneling unlocked!`);
         const consoleEl = document.getElementById('console');
         if (consoleEl) consoleEl.scrollIntoView({ behavior: 'smooth' });
       } catch (err) {
@@ -602,9 +595,9 @@
     if (profileName) profileName.value = currentUser.name || '';
     if (profilePhone) profilePhone.value = (currentUser.phone || '').replace(/^\+91\s*/, '');
     if (profileRole && currentUser.role) profileRole.value = currentUser.role;
-    if (profilePasses) profilePasses.value = `${currentUser.freePasses ?? 10} Free Passes`;
+    if (profilePasses) profilePasses.value = 'Free Unlimited (Up to 3h)';
     if (btnSaveProfile) {
-      btnSaveProfile.textContent = isOnboarding ? 'Activate 10 Free Passes ->' : 'Save Profile Changes ->';
+      btnSaveProfile.textContent = isOnboarding ? 'Complete Setup & Launch ->' : 'Save Profile Changes ->';
     }
     profileModal.classList.add('active');
     if (isOnboarding && profilePhone) profilePhone.focus();
@@ -656,7 +649,7 @@
       renderAuthState();
       profileModal.classList.remove('active');
       showToast(profileSetupRequired
-        ? `Welcome, ${currentUser.name}! Your 10 free passes are active!`
+        ? `Welcome, ${currentUser.name}! Unlimited free tunneling is active!`
         : 'Profile settings updated!');
 
       if (profileSetupRequired) {

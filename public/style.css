@@ -373,32 +373,54 @@ body {
   text-align: left;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
+}
+
+.unsigned-install-note.hero-compact {
+  margin-top: 10px;
+  max-width: 520px;
+  width: 100%;
 }
 
 .unsigned-install-note strong {
   color: var(--text-primary);
 }
 
-.unsigned-install-note code {
+.unsigned-cmd-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: #0f172a;
+  border-radius: 6px;
+  padding: 5px 8px;
+}
+
+.unsigned-cmd-row code {
   font-family: var(--font-mono);
   font-size: 0.68rem;
-  background: #0f172a;
   color: #38bdf8;
-  padding: 1px 5px;
-  border-radius: 4px;
+  white-space: nowrap;
+  overflow-x: auto;
+  background: transparent;
+  padding: 0;
 }
 
 .mini-copy-inline {
-  background: var(--primary-light);
-  color: var(--primary-color);
-  border: 1px solid var(--primary-border);
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 4px;
   font-size: 0.65rem;
   font-weight: 700;
-  padding: 1px 6px;
+  padding: 2px 7px;
   cursor: pointer;
-  margin-left: 3px;
+}
+
+.mini-copy-inline:hover {
+  background: var(--primary-color);
+  border-color: var(--primary-color);
 }
 
 .hero-visual-col {
