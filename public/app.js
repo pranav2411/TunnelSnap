@@ -279,6 +279,22 @@
     await checkExistingSession();
     checkTargetHealth();
     checkLegalHash();
+    handleDesktopBrowserAuthPage();
+  }
+
+  // When opened in system Chrome/Safari from Desktop App (?desktop_auth=1&cb_port=...)
+  function handleDesktopBrowserAuthPage() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('desktop_auth') !== '1') return;
+    const mode = params.get('mode') === 'signup' ? 'signup' : 'login';
+    const cbPort = parseInt(params.get('cb_port'), 10);
+    if (!cbPort) return;
+
+    window.__desktopAuthCallbackPort = cbPort;
+    openAuthModal(mode);
+    if (authModalSubtitle) {
+      authModalSubtitle.textContent = 'Sign in with your Google account here to unlock the TunnelSnap Desktop App.';
+    }
   }
 
   // Load User Authentication State
@@ -476,7 +492,23 @@
           return;
         }
 
-        currentUser = data.user;
+        if (window.__desktopAuthCallbackPort) {
+        try {
+          await fetch(`http://127.0.0.1:${window.__desktopAuthCallbackPort}/auth-done`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+          });
+          showAlertDialog({
+            title: 'Signed In to TunnelSnap Desktop!',
+            message: 'You can close this browser tab and return to the TunnelSnap Desktop App.'
+          });
+          authModal.classList.remove('active');
+          return;
+        } catch (cbErr) {}
+      }
+
+      currentUser = data.user;
         localStorage.setItem('tunnelsnap_current_user', JSON.stringify(currentUser));
         if (data.token) localStorage.setItem('tunnelsnap_auth_token', data.token);
         authModal.classList.remove('active');
@@ -505,7 +537,23 @@
           return;
         }
 
-        currentUser = data.user;
+        if (window.__desktopAuthCallbackPort) {
+        try {
+          await fetch(`http://127.0.0.1:${window.__desktopAuthCallbackPort}/auth-done`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+          });
+          showAlertDialog({
+            title: 'Signed In to TunnelSnap Desktop!',
+            message: 'You can close this browser tab and return to the TunnelSnap Desktop App.'
+          });
+          authModal.classList.remove('active');
+          return;
+        } catch (cbErr) {}
+      }
+
+      currentUser = data.user;
         localStorage.setItem('tunnelsnap_current_user', JSON.stringify(currentUser));
         if (data.token) localStorage.setItem('tunnelsnap_auth_token', data.token);
         authModal.classList.remove('active');
@@ -541,6 +589,22 @@
           showAuthError(data.error);
         }
         return;
+      }
+
+      if (window.__desktopAuthCallbackPort) {
+        try {
+          await fetch(`http://127.0.0.1:${window.__desktopAuthCallbackPort}/auth-done`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+          });
+          showAlertDialog({
+            title: 'Signed In to TunnelSnap Desktop!',
+            message: 'You can close this browser tab and return to the TunnelSnap Desktop App.'
+          });
+          authModal.classList.remove('active');
+          return;
+        } catch (cbErr) {}
       }
 
       currentUser = data.user;
@@ -645,6 +709,22 @@
           profileErrorAlert.style.display = 'block';
         }
         return;
+      }
+
+      if (window.__desktopAuthCallbackPort) {
+        try {
+          await fetch(`http://127.0.0.1:${window.__desktopAuthCallbackPort}/auth-done`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+          });
+          showAlertDialog({
+            title: 'Signed In to TunnelSnap Desktop!',
+            message: 'You can close this browser tab and return to the TunnelSnap Desktop App.'
+          });
+          authModal.classList.remove('active');
+          return;
+        } catch (cbErr) {}
       }
 
       currentUser = data.user;
@@ -1506,6 +1586,36 @@
 
     btnGoogleLogin?.addEventListener('click', async () => {
       hideAuthError();
+      // In Desktop App, open user's real Chrome/default browser so saved Google accounts appear
+      if (window.tunnelSnapDesktop && typeof window.tunnelSnapDesktop.openBrowserAuth === 'function') {
+        btnGoogleLogin.disabled = true;
+        btnGoogleText.textContent = 'Waiting for browser sign-in...';
+        try {
+          const result = await window.tunnelSnapDesktop.openBrowserAuth(authMode);
+          if (result && result.ok && result.data) {
+            const d = result.data;
+            currentUser = d.user;
+            localStorage.setItem('tunnelsnap_current_user', JSON.stringify(currentUser));
+            if (d.token) localStorage.setItem('tunnelsnap_auth_token', d.token);
+            authModal.classList.remove('active');
+            renderAuthState();
+            if (d.needsProfileSetup) {
+              openProfileModal(true);
+            } else {
+              showToast(`Welcome back, ${currentUser.name}! Signed in with Google.`);
+            }
+          } else {
+            showAuthError((result && result.error) || 'Browser sign-in was cancelled.');
+          }
+        } catch (e) {
+          showAuthError('Could not complete Google Sign-In.');
+        } finally {
+          btnGoogleLogin.disabled = false;
+          btnGoogleText.textContent = authMode === 'signup' ? 'Sign up with Google' : 'Continue with Google';
+        }
+        return;
+      }
+
       if (!googleClientId) {
         await loadAuthConfig();
       }

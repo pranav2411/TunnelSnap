@@ -4,8 +4,10 @@ const http = require('http');
 
 const APP_URL = process.env.TUNNELSNAP_APP_URL || 'https://tunnel-snap.vercel.app';
 
+let mainWin = null;
+
 function createWindow() {
-  const win = new BrowserWindow({
+  mainWin = new BrowserWindow({
     width: 1240,
     height: 840,
     minWidth: 900,
@@ -18,10 +20,10 @@ function createWindow() {
     }
   });
 
-  win.loadURL(APP_URL);
+  mainWin.loadURL(APP_URL);
 
-  // Open external links (e.g. Google OAuth popups stay inside, external links open in browser)
-  win.webContents.setWindowOpenHandler(({ url }) => {
+  // Open external links in default browser
+  mainWin.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith('https://accounts.google.com') || url.startsWith(APP_URL)) {
       return { action: 'allow' };
     }
@@ -29,6 +31,62 @@ function createWindow() {
     return { action: 'deny' };
   });
 }
+
+// System-Browser Google OAuth Bridge (uses user's real Chrome/Safari logged-in Google accounts)
+ipcMain.handle('tunnelsnap-open-browser-auth', async (_event, mode) => {
+  return new Promise((resolve) => {
+    let settled = false;
+    const cbServer = http.createServer((req, res) => {
+      res.setHeader('Access-Control-Allow-Origin', '*');
+      res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+      if (req.method === 'OPTIONS') {
+        res.writeHead(204);
+        return res.end();
+      }
+      if (req.method === 'POST' && req.url === '/auth-done') {
+        const chunks = [];
+        req.on('data', (c) => chunks.push(c));
+        req.on('end', () => {
+          try {
+            const data = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ ok: true }));
+            if (!settled) {
+              settled = true;
+              cbServer.close();
+              if (mainWin) {
+                if (mainWin.isMinimized()) mainWin.restore();
+                mainWin.focus();
+              }
+              resolve({ ok: true, data });
+            }
+          } catch (err) {
+            res.writeHead(400);
+            res.end(JSON.stringify({ ok: false }));
+          }
+        });
+        return;
+      }
+      res.writeHead(404);
+      res.end();
+    });
+
+    cbServer.listen(0, '127.0.0.1', () => {
+      const { port } = cbServer.address();
+      const authUrl = `${APP_URL}/?desktop_auth=1&mode=${encodeURIComponent(mode || 'login')}&cb_port=${port}`;
+      shell.openExternal(authUrl);
+    });
+
+    setTimeout(() => {
+      if (!settled) {
+        settled = true;
+        try { cbServer.close(); } catch (e) {}
+        resolve({ ok: false, error: 'Browser sign-in timed out.' });
+      }
+    }, 180000);
+  });
+});
 
 // CORS-free local HTTP relay handler invoked from preload.js
 ipcMain.handle('tunnelsnap-fetch-local', async (_event, payload) => {
