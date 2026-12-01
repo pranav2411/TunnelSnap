@@ -346,9 +346,99 @@ body.is-desktop-app .free-credits-badge:not(.active) {
   display: none !important;
 }
 
+.desktop-app-banner {
+  display: none;
+}
+
 body.is-desktop-app .console-section {
-  padding: 28px 20px 40px;
+  padding: 24px 24px 44px;
   min-height: calc(100vh - 68px);
+  background: radial-gradient(circle at 85% 8%, rgba(225, 29, 72, 0.07), transparent 48%),
+              radial-gradient(circle at 12% 90%, rgba(56, 189, 248, 0.06), transparent 48%);
+}
+
+body.is-desktop-app .desktop-app-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+  background: linear-gradient(135deg, #ffffff 0%, #fff1f2 100%);
+  border: 1px solid var(--primary-border);
+  border-radius: var(--radius-xl);
+  padding: 18px 24px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-md);
+  animation: heroSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.desktop-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.desktop-fox-badge {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid var(--primary-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 8px 20px rgba(225, 29, 72, 0.16);
+}
+
+.desktop-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #047857;
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 5px;
+}
+
+.desktop-banner-title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.2;
+  margin-bottom: 2px;
+}
+
+.desktop-banner-sub {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.desktop-banner-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.desk-chip {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--border-light);
+  color: var(--text-primary);
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 999px;
+  box-shadow: var(--shadow-sm);
+}
+
+body.is-desktop-app .console-locked-card,
+body.is-desktop-app .console-card,
+body.is-desktop-app .active-session-card {
+  animation: heroCardIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .os-dl-pill {

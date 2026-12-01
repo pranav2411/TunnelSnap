@@ -664,6 +664,46 @@
   <main class="console-section" id="console">
     <div class="console-container">
 
+      <!-- Interactive Desktop App Header Strip (Visible only inside .dmg / .exe) -->
+      <div class="desktop-app-banner" id="desktopAppBanner">
+        <div class="desktop-banner-left">
+          <div class="desktop-fox-badge">
+            <svg viewBox="0 0 80 80" width="54" height="54" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="40" cy="40" r="36" fill="#fff1f2"/>
+              <g class="fox-ear-twitch">
+                <polygon points="18,36 14,12 31,26" fill="#be123c"/>
+                <polygon points="20,33 17,17 28,26" fill="#fda4af"/>
+              </g>
+              <polygon points="62,36 66,12 49,26" fill="#be123c"/>
+              <polygon points="60,33 63,17 52,26" fill="#fda4af"/>
+              <polygon points="16,36 40,21 64,36 57,59 40,66 23,59" fill="#e11d48"/>
+              <polygon points="16,36 29,48 40,66 23,59" fill="#ffffff"/>
+              <polygon points="64,36 51,48 40,66 57,59" fill="#ffffff"/>
+              <polygon points="37,56 43,56 40,60" fill="#0f172a"/>
+              <g class="fox-eye-blink">
+                <circle cx="30" cy="41" r="4" fill="#0f172a"/>
+                <circle cx="50" cy="41" r="4" fill="#0f172a"/>
+                <circle cx="30.8" cy="40.2" r="1.8" fill="#38bdf8"/>
+                <circle cx="50.8" cy="40.2" r="1.8" fill="#38bdf8"/>
+              </g>
+            </svg>
+          </div>
+          <div>
+            <div class="desktop-live-pill">
+              <span class="live-dot pulse"></span>
+              <span>Native CORS-Free Relay Active</span>
+            </div>
+            <h2 class="font-savage desktop-banner-title">Localhost Relay Workspace</h2>
+            <p class="desktop-banner-sub">Enter any local port below to generate a live HTTPS link &amp; mobile QR code — zero terminal required.</p>
+          </div>
+        </div>
+        <div class="desktop-banner-chips">
+          <span class="desk-chip">&#9889; Next.js / Vite / Flask</span>
+          <span class="desk-chip">&#128274; Auto-Revoke (5m–3h)</span>
+          <span class="desk-chip">&#127760; Cellular 4G/5G Ready</span>
+        </div>
+      </div>
+
       <!-- LOCKED CONSOLE STATE (Displayed when user is not logged in) -->
       <div class="card console-locked-card" id="consoleLockedCard">
         <div class="locked-mascot-halo">
@@ -693,18 +733,17 @@
             <path d="M54 88 V83 A6 6 0 0 1 66 83 V88" stroke="#e11d48" stroke-width="2.5" fill="none" />
             <circle cx="60" cy="96" r="2" fill="#38bdf8" />
           </svg>
-          <span class="locked-mascot-badge">10 Free Passes</span>
+          <span class="locked-mascot-badge">100% Free</span>
         </div>
         <h2 class="font-savage">Developer Console Locked</h2>
         <p class="locked-subtitle">
-          Please log in or create a free account to access the tunnel console and activate your <strong>10 free testing
-            passes</strong>.
+          Please log in or create a free account to unlock unlimited free localhost tunnels (5m to 3h per session).
         </p>
 
         <div class="locked-perks">
-          <div class="perk-pill">✓ 10 Free Passes (5 min each)</div>
-          <div class="perk-pill">✓ Any-network mobile QR codes</div>
-          <div class="perk-pill">✓ Zero credit card required</div>
+          <div class="perk-pill">&#10003; 100% Free Unlimited Tunnels</div>
+          <div class="perk-pill">&#10003; Any-network mobile QR codes</div>
+          <div class="perk-pill">&#10003; Zero credit card required</div>
         </div>
 
         <div class="locked-action-row">
@@ -720,8 +759,8 @@
         <div class="user-welcome-banner">
           <div class="welcome-text">
             <span class="welcome-greeting">Active Session for <strong id="userDisplayName">Developer</strong></span>
-            <span class="welcome-sub">Console is unlocked. You have <strong id="activePassCountLabel">10 Free
-                Passes</strong> ready to use.</span>
+            <span class="welcome-sub">Console is unlocked. You have <strong id="activePassCountLabel">Unlimited Free
+                Access</strong> ready to use.</span>
           </div>
           <button class="btn-refresh-passes" id="btnRefreshHealth" title="Check server health">Check Server</button>
         </div>
