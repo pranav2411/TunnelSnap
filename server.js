@@ -186,7 +186,47 @@ wss.on('connection', (ws, req) => {
   });
 });
 
-// Public Live Tunnel Gateway: Access localhost through developer's browser relay
+// Shared helper to relay an incoming HTTP request to a connected session WebSocket
+function relayHttpRequestToSession(session, subUrl, req, res) {
+  const requestId = crypto.randomUUID();
+  const timeout = setTimeout(() => {
+    pendingRelayRequests.delete(requestId);
+    if (!res.headersSent) {
+      res.status(504).send(`
+        <!DOCTYPE html>
+        <html>
+        <head><title>Gateway Timeout - TunnelSnap</title><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+        <body style="font-family: system-ui, sans-serif; padding: 40px; text-align: center; background: #0f172a; color: #fff;">
+          <h2 style="color: #f59e0b;">504 Gateway Timeout</h2>
+          <p style="color: #94a3b8;">The developer relay is connected, but did not receive a response from <strong>localhost:${session.targetPort}</strong> in time.</p>
+          <p style="color: #cbd5e1;">Make sure your local dev server is running on port ${session.targetPort}.</p>
+        </body>
+        </html>
+      `);
+    }
+  }, 15000);
+
+  pendingRelayRequests.set(requestId, { req, res, timeout });
+
+  addAccessLog({
+    clientIp: req.ip || 'Remote Tester',
+    device: req.headers['user-agent']?.includes('Mobile') ? 'Mobile Phone' : 'Remote Tester',
+    deviceType: 'remote',
+    target: session.url,
+    action: `${req.method} ${subUrl}`
+  });
+
+  session.ws.send(JSON.stringify({
+    type: 'HTTP_REQUEST',
+    requestId,
+    method: req.method,
+    url: subUrl,
+    headers: req.headers,
+    body: req.body
+  }));
+}
+
+// Public Live Tunnel Gateway: Access localhost through developer's browser or CLI relay
 app.all('/live/:sessionId*', (req, res) => {
   const sessionId = req.params.sessionId;
   const session = activeSessions.get(sessionId);
@@ -207,50 +247,17 @@ app.all('/live/:sessionId*', (req, res) => {
     `);
   }
 
-  // If Browser Relay is actively connected via WebSocket
+  // Bind session cookie so root-relative assets (e.g. Next.js /_next/static/*) route seamlessly
+  res.setHeader('Set-Cookie', `tunnelsnap_sid=${encodeURIComponent(sessionId)}; Path=/; SameSite=Lax`);
+
+  // If Relay (Browser or TunnelSnap CLI) is actively connected via WebSocket
   if (session.ws && session.ws.readyState === WebSocket.OPEN) {
-    const requestId = crypto.randomUUID();
-    const timeout = setTimeout(() => {
-      pendingRelayRequests.delete(requestId);
-      if (!res.headersSent) {
-        res.status(504).send(`
-          <!DOCTYPE html>
-          <html>
-          <head><title>Gateway Timeout - TunnelSnap</title><meta name="viewport" content="width=device-width, initial-scale=1"></head>
-          <body style="font-family: system-ui, sans-serif; padding: 40px; text-align: center; background: #0f172a; color: #fff;">
-            <h2 style="color: #f59e0b;">504 Gateway Timeout</h2>
-            <p style="color: #94a3b8;">The developer's browser tab is open, but did not receive a response from <strong>localhost:${session.targetPort}</strong> in time.</p>
-            <p style="color: #cbd5e1;">Make sure the developer's local dev server is currently running on port ${session.targetPort}.</p>
-          </body>
-          </html>
-        `);
-      }
-    }, 15000);
-
-    pendingRelayRequests.set(requestId, { req, res, timeout });
-
     const prefix = `/live/${sessionId}`;
     let subUrl = req.originalUrl;
     if (subUrl.startsWith(prefix)) {
       subUrl = subUrl.substring(prefix.length) || '/';
     }
-
-    addAccessLog({
-      clientIp: req.ip || 'Remote Tester',
-      device: req.headers['user-agent']?.includes('Mobile') ? 'Mobile Phone' : 'Remote Tester',
-      deviceType: 'remote',
-      target: session.url,
-      action: `${req.method} ${subUrl}`
-    });
-
-    session.ws.send(JSON.stringify({
-      type: 'HTTP_REQUEST',
-      requestId,
-      method: req.method,
-      url: subUrl,
-      headers: req.headers,
-      body: req.body
-    }));
+    relayHttpRequestToSession(session, subUrl, req, res);
   } else {
     // Waiting for Developer Connection
     res.status(503).send(`
@@ -258,20 +265,193 @@ app.all('/live/:sessionId*', (req, res) => {
       <html>
       <head><title>Connecting to Developer - TunnelSnap</title><meta name="viewport" content="width=device-width, initial-scale=1"></head>
       <body style="font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; text-align: center; padding: 20px;">
-        <div style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 40px; max-width: 480px; box-shadow: 0 20px 40px rgba(0,0,0,0.5);">
+        <div style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 40px; max-width: 520px; box-shadow: 0 20px 40px rgba(0,0,0,0.5);">
           <div style="display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: #f59e0b; margin-bottom: 12px; box-shadow: 0 0 12px #f59e0b;"></div>
           <h2 style="color: #f8fafc; margin-top: 0;">Waiting for Developer to Connect</h2>
           <p style="color: #94a3b8; font-size: 0.95rem; line-height: 1.6;">
-            The tunnel session is allocated, but the developer's laptop hasn't connected yet.<br><br>
-            <strong>If you are the developer:</strong><br>
-            &bull; Keep your <strong>tunnelsnap.pixorva.com</strong> browser tab open (Browser Relay)<br>
-            &bull; OR run: <code>${session.terminalCommand}</code>
+            Run this 1-line bridge in your terminal (works with Next.js, Vite, Flask &amp; any local app):
           </p>
+          <pre style="background:#020617; color:#38bdf8; padding:12px; border-radius:8px; overflow-x:auto; font-size:0.8rem;">${session.terminalCommand}</pre>
+          <script>setTimeout(() => location.reload(), 3000);</script>
         </div>
       </body>
       </html>
     `);
   }
+});
+
+// Zero-Dependency Node.js CLI Bridge (Works on any Mac/Windows/Linux desktop with Node 16+)
+app.get('/cli/:sessionId', (req, res) => {
+  const sessionId = req.params.sessionId.replace(/[^a-zA-Z0-9_-]/g, '');
+  const port = parseInt(req.query.port, 10) || 3000;
+  const protocol = req.headers['x-forwarded-proto'] || (req.secure ? 'https' : 'http');
+  const host = req.headers.host || 'tunnelsnap-backend.onrender.com';
+  const isTls = protocol === 'https';
+
+  const cliScript = `#!/usr/bin/env node
+const http = require('http');
+const https = require('https');
+const crypto = require('crypto');
+
+const SESSION_ID = ${JSON.stringify(sessionId)};
+const TARGET_PORT = ${port};
+const HOST_HEADER = ${JSON.stringify(host)};
+const [HOST_NAME, HOST_PORT] = HOST_HEADER.split(':');
+const USE_TLS = ${isTls};
+const WS_PATH = '/api/relay-ws?sessionId=' + encodeURIComponent(SESSION_ID) + '&targetPort=' + TARGET_PORT;
+
+function buildFrame(text) {
+  const payload = Buffer.from(text, 'utf8');
+  const len = payload.length;
+  const mask = crypto.randomBytes(4);
+  let header;
+  if (len < 126) {
+    header = Buffer.alloc(6);
+    header[0] = 0x81;
+    header[1] = 0x80 | len;
+    mask.copy(header, 2);
+  } else if (len < 65536) {
+    header = Buffer.alloc(8);
+    header[0] = 0x81;
+    header[1] = 0x80 | 126;
+    header.writeUInt16BE(len, 2);
+    mask.copy(header, 4);
+  } else {
+    header = Buffer.alloc(14);
+    header[0] = 0x81;
+    header[1] = 0x80 | 127;
+    header.writeBigUInt64BE(BigInt(len), 2);
+    mask.copy(header, 10);
+  }
+  const masked = Buffer.alloc(len);
+  for (let i = 0; i < len; i++) masked[i] = payload[i] ^ mask[i % 4];
+  return Buffer.concat([header, masked]);
+}
+
+function connect() {
+  const key = crypto.randomBytes(16).toString('base64');
+  const mod = USE_TLS ? https : http;
+  const req = mod.request({
+    hostname: HOST_NAME,
+    port: HOST_PORT ? parseInt(HOST_PORT, 10) : (USE_TLS ? 443 : 80),
+    path: WS_PATH,
+    headers: {
+      'Connection': 'Upgrade',
+      'Upgrade': 'websocket',
+      'Sec-WebSocket-Key': key,
+      'Sec-WebSocket-Version': '13',
+      'Host': HOST_HEADER
+    }
+  });
+
+  req.on('upgrade', (res, socket) => {
+    console.log('\\n[TunnelSnap] Connected! Tunneling http://localhost:' + TARGET_PORT + ' -> ' + (USE_TLS ? 'https://' : 'http://') + HOST_HEADER + '/live/' + SESSION_ID);
+    console.log('[TunnelSnap] Press Ctrl+C to stop.\\n');
+
+    let buf = Buffer.alloc(0);
+    socket.on('data', (chunk) => {
+      buf = Buffer.concat([buf, chunk]);
+      while (buf.length >= 2) {
+        const opcode = buf[0] & 0x0f;
+        let len = buf[1] & 0x7f;
+        let offset = 2;
+        if (len === 126) {
+          if (buf.length < 4) return;
+          len = buf.readUInt16BE(2);
+          offset = 4;
+        } else if (len === 127) {
+          if (buf.length < 10) return;
+          len = Number(buf.readBigUInt64BE(2));
+          offset = 10;
+        }
+        if (buf.length < offset + len) return;
+        const payload = buf.subarray(offset, offset + len);
+        buf = buf.subarray(offset + len);
+
+        if (opcode === 0x08) { socket.end(); return; }
+        if (opcode === 0x09) {
+          const pong = Buffer.from([0x8a, 0x80, 0, 0, 0, 0]);
+          socket.write(pong);
+          continue;
+        }
+        if (opcode === 0x01) {
+          try {
+            const msg = JSON.parse(payload.toString('utf8'));
+            if (msg.type === 'HTTP_REQUEST') {
+              handleLocalRequest(msg, (resp) => {
+                socket.write(buildFrame(JSON.stringify(resp)));
+              });
+            }
+          } catch (e) {}
+        }
+      }
+    });
+
+    socket.on('close', () => {
+      console.log('[TunnelSnap] Connection closed. Reconnecting in 2s...');
+      setTimeout(connect, 2000);
+    });
+    socket.on('error', () => {});
+  });
+
+  req.on('error', (err) => {
+    console.error('[TunnelSnap] Relay error:', err.message, '- retrying in 3s...');
+    setTimeout(connect, 3000);
+  });
+  req.end();
+}
+
+function handleLocalRequest(msg, sendResp) {
+  const opts = {
+    hostname: '127.0.0.1',
+    port: TARGET_PORT,
+    path: msg.url || '/',
+    method: msg.method || 'GET',
+    headers: { ...(msg.headers || {}), host: 'localhost:' + TARGET_PORT }
+  };
+  delete opts.headers['accept-encoding'];
+  delete opts.headers['content-length'];
+
+  const localReq = http.request(opts, (localRes) => {
+    const chunks = [];
+    localRes.on('data', (c) => chunks.push(c));
+    localRes.on('end', () => {
+      const bodyBuf = Buffer.concat(chunks);
+      const ct = String(localRes.headers['content-type'] || '');
+      const isText = ct.includes('text/') || ct.includes('json') || ct.includes('javascript') || ct.includes('xml') || ct.includes('svg');
+      sendResp({
+        type: 'HTTP_RESPONSE',
+        requestId: msg.requestId,
+        status: localRes.statusCode || 200,
+        headers: localRes.headers,
+        body: isText ? bodyBuf.toString('utf8') : bodyBuf.toString('base64'),
+        isBase64: !isText
+      });
+    });
+  });
+
+  localReq.on('error', () => {
+    sendResp({
+      type: 'HTTP_RESPONSE',
+      requestId: msg.requestId,
+      status: 502,
+      headers: { 'content-type': 'text/html; charset=utf-8' },
+      body: '<h2>502 Bad Gateway</h2><p>Could not connect to localhost:' + TARGET_PORT + '. Make sure your local dev server is running.</p>',
+      isBase64: false
+    });
+  });
+
+  if (msg.body && !['GET', 'HEAD'].includes(opts.method)) {
+    const bodyStr = typeof msg.body === 'string' ? msg.body : JSON.stringify(msg.body);
+    localReq.write(bodyStr);
+  }
+  localReq.end();
+}
+
+connect();
+`;
+  res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+  res.send(cliScript);
 });
 
 // In-memory access logs
@@ -863,8 +1043,9 @@ app.post('/api/tunnel/start', async (req, res) => {
   const expiresAt = now + durationMinutes * 60 * 1000;
 
   const protocol = req.headers['x-forwarded-proto'] || (req.secure ? 'https' : 'http');
-  const host = req.headers.host || 'tunnelsnap.pixorva.com';
+  const host = req.headers.host || 'tunnelsnap-backend.onrender.com';
   const liveUrl = `${protocol}://${host}/live/${sessionId}`;
+  const cliCommand = `curl -sSL ${protocol}://${host}/cli/${sessionId}?port=${targetPort} | node`;
 
   const sessionObj = {
     id: sessionId,
@@ -876,7 +1057,7 @@ app.post('/api/tunnel/start', async (req, res) => {
     startedAt: now,
     expiresAt: expiresAt,
     ws: null,
-    terminalCommand: `bore local ${targetPort} --to bore.pub`,
+    terminalCommand: cliCommand,
     terminalCommandAlt: `npx -y localtunnel --port ${targetPort}`,
     timerId: setTimeout(() => {
       stopActiveSession('expired');
@@ -904,7 +1085,7 @@ app.post('/api/tunnel/start', async (req, res) => {
     durationMinutes: durationMinutes,
     expiresAt: expiresAt,
     remainingSeconds: durationMinutes * 60,
-    terminalCommand: `bore local ${targetPort} --to bore.pub`,
+    terminalCommand: cliCommand,
     terminalCommandAlt: `npx -y localtunnel --port ${targetPort}`
   });
 });
@@ -1094,8 +1275,9 @@ app.post('/api/payment/verify', async (req, res) => {
       const expiresAt = now + duration * 60 * 1000;
 
       const protocol = req.headers['x-forwarded-proto'] || (req.secure ? 'https' : 'http');
-      const host = req.headers.host || 'tunnelsnap.pixorva.com';
+      const host = req.headers.host || 'tunnelsnap-backend.onrender.com';
       const liveUrl = `${protocol}://${host}/live/${sessionId}`;
+      const cliCommand = `curl -sSL ${protocol}://${host}/cli/${sessionId}?port=${port} | node`;
 
       const sessionObj = {
         id: sessionId,
@@ -1107,7 +1289,7 @@ app.post('/api/payment/verify', async (req, res) => {
         startedAt: now,
         expiresAt: expiresAt,
         ws: null,
-        terminalCommand: `bore local ${port} --to bore.pub`,
+        terminalCommand: cliCommand,
         terminalCommandAlt: `npx -y localtunnel --port ${port}`,
         timerId: setTimeout(() => {
           stopActiveSession('expired');
@@ -1136,7 +1318,7 @@ app.post('/api/payment/verify', async (req, res) => {
         durationMinutes: duration,
         expiresAt: expiresAt,
         remainingSeconds: duration * 60,
-        terminalCommand: `bore local ${port} --to bore.pub`,
+        terminalCommand: cliCommand,
         terminalCommandAlt: `npx -y localtunnel --port ${port}`,
         message: `Payment verified! ${duration}-minute tunnel launched.`
       });
@@ -1145,6 +1327,23 @@ app.post('/api/payment/verify', async (req, res) => {
     console.error('[Razorpay] Verification execution error:', err);
     res.status(500).json({ success: false, error: err.message || 'Payment processing failed' });
   }
+});
+
+// Cookie-based Root-Asset Passthrough (so Next.js /_next/*, Vite /@vite/*, etc. load inside /live/:sessionId)
+app.use((req, res, next) => {
+  if (req.path.startsWith('/api/') || req.path.startsWith('/live/') || req.path.startsWith('/cli/')) {
+    return next();
+  }
+  const cookieHeader = req.headers.cookie || '';
+  const match = cookieHeader.match(/(?:^|;\s*)tunnelsnap_sid=([^;]+)/);
+  if (match) {
+    const sid = decodeURIComponent(match[1]);
+    const session = activeSessions.get(sid);
+    if (session && session.active && session.ws && session.ws.readyState === WebSocket.OPEN) {
+      return relayHttpRequestToSession(session, req.originalUrl, req, res);
+    }
+  }
+  next();
 });
 
 // 404 Fallback for unmatched routes
