@@ -795,7 +795,7 @@
             <div class="trial-tracker" id="trialTracker">
               <div class="trial-info">
                 <strong>Active Plan:</strong>
-                <span id="trialPassCountText">10 of 10 Passes Remaining</span>
+                <span id="trialPassCountText">All durations (5m – 3h) unlocked</span>
               </div>
               <div class="trial-bar">
                 <div class="trial-bar-fill" id="trialBarFill" style="width: 100%;"></div>
@@ -1336,7 +1336,7 @@
       </div>
 
       <h2 class="font-playfair font-savage" id="authModalTitle">Welcome Back</h2>
-      <p class="auth-sub" id="authModalSubtitle">Log in to unlock your developer console and active passes.</p>
+      <p class="auth-sub" id="authModalSubtitle">Log in to unlock your free developer console.</p>
 
       <!-- Error / Validation Alert Banner -->
       <div class="auth-error-alert" id="authErrorAlert" style="display: none;"></div>
@@ -1423,7 +1423,30 @@
 
         <p class="auth-switch-note" id="authSwitchNote">
           <span id="authSwitchPrompt">Don't have an account?</span>
-          <a href="#" id="linkSwitchMode">Create one for free (10 Passes)</a>
+          <a href="#" id="linkSwitchMode">Create a free account</a>
+        </p>
+      </form>
+
+      <!-- Inline Reset Password Form -->
+      <form id="resetPasswordForm" class="auth-form" style="display: none;" onsubmit="event.preventDefault();">
+        <div class="auth-field">
+          <label>Account Email <span class="req-star">*</span></label>
+          <input type="email" id="resetEmail" placeholder="you@company.com" required>
+        </div>
+        <div class="auth-field">
+          <label>Registered Mobile Number <span class="req-star">*</span></label>
+          <div class="phone-input-group">
+            <span class="country-prefix">+91</span>
+            <input type="tel" id="resetPhone" placeholder="98765 43210" maxlength="12" required>
+          </div>
+        </div>
+        <div class="auth-field">
+          <label>New Password <span class="req-star">*</span></label>
+          <input type="password" id="resetNewPassword" placeholder="At least 6 characters" required>
+        </div>
+        <button type="submit" class="auth-submit-btn" id="btnSubmitResetPw">Update Password &rarr;</button>
+        <p class="auth-switch-note">
+          Remembered it? <a href="#" id="linkBackToLogin">Back to Log In</a>
         </p>
       </form>
     </div>

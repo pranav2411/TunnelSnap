@@ -400,10 +400,14 @@
       tabModeLogin.classList.add('active');
       tabModeSignup.classList.remove('active');
       authModalTitle.textContent = 'Welcome Back';
-      authModalSubtitle.textContent = 'Log in to unlock your developer console and active passes.';
+      authModalSubtitle.textContent = 'Log in to unlock your free developer console.';
       
       // Hide Signup Fields
-      if (authRow1) authRow1.style.display = 'none';
+      const resetForm = document.getElementById('resetPasswordForm');
+    const mainAuthForm = document.getElementById('authForm');
+    if (resetForm) resetForm.style.display = 'none';
+    if (mainAuthForm) mainAuthForm.style.display = 'flex';
+    if (authRow1) authRow1.style.display = 'none';
       if (authNameField) authNameField.style.display = 'none';
       if (authPhoneField) authPhoneField.style.display = 'none';
       if (authRoleField) authRoleField.style.display = 'none';
@@ -414,7 +418,7 @@
       btnGoogleText.textContent = 'Continue with Google';
 
       if (authSwitchPrompt) authSwitchPrompt.textContent = "Don't have an account?";
-      if (linkSwitchMode) linkSwitchMode.textContent = 'Create one for free (10 Passes)';
+      if (linkSwitchMode) linkSwitchMode.textContent = 'Create a free account';
     }
 
     authModal.classList.add('active');
@@ -754,7 +758,7 @@
   function handleLogout() {
     showConfirmDialog({
       title: 'Log Out of TunnelSnap?',
-      message: 'Are you sure you want to log out? Your developer console and active passes will be locked until you log in again.',
+      message: 'Are you sure you want to log out? Your developer console will be locked until you log in again.',
       confirmText: 'Log Out',
       isDanger: true,
       onConfirm: () => {
@@ -1772,6 +1776,57 @@
     linkSwitchMode?.addEventListener('click', (e) => {
       e.preventDefault();
       openAuthModal(authMode === 'login' ? 'signup' : 'login');
+    });
+
+    // Reset Password Flow
+    const btnForgotPw = document.getElementById('btnForgotPw');
+    const resetPasswordForm = document.getElementById('resetPasswordForm');
+    const linkBackToLogin = document.getElementById('linkBackToLogin');
+    const btnSubmitResetPw = document.getElementById('btnSubmitResetPw');
+
+    btnForgotPw?.addEventListener('click', (e) => {
+      e.preventDefault();
+      hideAuthError();
+      if (authForm) authForm.style.display = 'none';
+      if (resetPasswordForm) resetPasswordForm.style.display = 'flex';
+      if (authModalTitle) authModalTitle.textContent = 'Reset Password';
+      if (authModalSubtitle) authModalSubtitle.textContent = 'Verify your registered mobile number to set a new password.';
+      const resetEmail = document.getElementById('resetEmail');
+      if (resetEmail && authEmail && authEmail.value) resetEmail.value = authEmail.value;
+    });
+
+    linkBackToLogin?.addEventListener('click', (e) => {
+      e.preventDefault();
+      openAuthModal('login');
+    });
+
+    resetPasswordForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideAuthError();
+      const email = document.getElementById('resetEmail')?.value.trim() || '';
+      const phone = document.getElementById('resetPhone')?.value.trim() || '';
+      const newPassword = document.getElementById('resetNewPassword')?.value || '';
+
+      try {
+        if (btnSubmitResetPw) btnSubmitResetPw.disabled = true;
+        const res = await fetch(apiUrl('/api/auth/reset-password'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, phone, newPassword })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          showAuthError(data.error || 'Could not reset password.');
+          return;
+        }
+        openAuthModal('login');
+        if (authEmail) authEmail.value = email;
+        showToast(data.message || 'Password updated! Please log in.');
+      } catch (err) {
+        showAuthError('Unable to reach server to reset password.');
+      } finally {
+        if (btnSubmitResetPw) btnSubmitResetPw.disabled = false;
+      }
     });
 
     // Port input change

@@ -927,6 +927,38 @@ app.post('/api/auth/profile', (req, res) => {
   });
 });
 
+// Reset Password (Verifies email + registered 10-digit mobile number)
+app.post('/api/auth/reset-password', (req, res) => {
+  const { email, phone, newPassword } = req.body || {};
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+  const cleanPhone = String(phone || '').replace(/\D/g, '').slice(-10);
+
+  if (!normalizedEmail || !usersStore[normalizedEmail]) {
+    return res.status(404).json({ success: false, error: 'No account found with this email address.' });
+  }
+  if (!cleanPhone || cleanPhone.length < 10) {
+    return res.status(400).json({ success: false, error: 'Please enter your registered 10-digit mobile number.' });
+  }
+  if (!newPassword || String(newPassword).length < 6) {
+    return res.status(400).json({ success: false, error: 'New password must be at least 6 characters.' });
+  }
+
+  const user = usersStore[normalizedEmail];
+  const storedDigits = String(user.phone || '').replace(/\D/g, '').slice(-10);
+  if (storedDigits && storedDigits !== cleanPhone) {
+    return res.status(401).json({ success: false, error: 'Mobile number does not match this account.' });
+  }
+
+  user.passwordHash = hashPassword(String(newPassword));
+  if (!user.phone) user.phone = '+91 ' + cleanPhone;
+  saveUsersMap(usersStore);
+
+  return res.json({
+    success: true,
+    message: 'Password updated! You can now log in with your new password.'
+  });
+});
+
 // REST API: Network info (for local offline fallback)
 app.get('/api/network-info', (req, res) => {
   const nets = os.networkInterfaces();
