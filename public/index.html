@@ -64,11 +64,10 @@
             <span class="live-dot pulse"></span>
             <span id="navCreditsText">10 Free Passes Active</span>
           </div>
-          <button type="button" class="user-profile-pill" id="userProfilePill" title="Open Profile Settings">
+          <div class="user-profile-pill" id="userProfilePill">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
             <span class="user-name-text" id="navUserName">Developer</span>
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
-          </button>
+          </div>
           <button class="nav-btn-logout" id="btnLogout" title="Log out of account">Log out</button>
         </div>
 
@@ -887,18 +886,18 @@
                 <!-- Option 2: Terminal Background Command (For CLI devs / background running) -->
                 <div class="bridge-panel" id="panelTerminalCommand" style="display: none;">
                   <div class="terminal-cli-explainer">
-                    Prefer running in your background terminal without keeping this browser tab open? Run this 1-line command:
+                    Open your Terminal and paste this 1-line command for port <strong id="terminalPortLabel">3000</strong> (works with Next.js, Vite, Flask &amp; any local app):
                   </div>
                   <div class="terminal-box" style="margin-top: 8px; margin-bottom: 8px;">
                     <div class="terminal-header">
-                      <span id="terminalCmdTitle">Bore Tunnel (Direct)</span>
+                      <span id="terminalCmdTitle">Mac / Linux Terminal (Node.js 16+)</span>
                       <button class="btn-copy-code" id="btnCopyTerminalCmd" type="button">Copy Command</button>
                     </div>
-                    <code id="terminalSnippetCode">bore local 5000 --to bore.pub</code>
+                    <code id="terminalSnippetCode">curl -sSL https://tunnelsnap-backend.onrender.com/cli/session?port=3000 | node</code>
                   </div>
                   <div class="terminal-alt-row">
-                    <span>Alternative (NPX without install):</span>
-                    <button class="btn-copy-alt" id="btnCopyNpxCmd" type="button">Copy <code>npx localtunnel</code></button>
+                    <span>Windows PowerShell:</span>
+                    <button class="btn-copy-alt" id="btnCopyNpxCmd" type="button">Copy PowerShell Command</button>
                   </div>
                 </div>
               </div>
@@ -1205,80 +1204,6 @@
           <span id="authSwitchPrompt">Don't have an account?</span> 
           <a href="#" id="linkSwitchMode">Create one for free (10 Passes)</a>
         </p>
-      </form>
-    </div>
-  </div>
-
-  <!-- Profile Settings / Complete Google Profile Modal -->
-  <div class="modal-backdrop" id="profileModal">
-    <div class="auth-modal-card">
-      <button class="modal-close-btn" id="btnCloseProfileModal" type="button">&times;</button>
-
-      <div class="auth-logo-center">
-        <div class="auth-mascot-ring">
-          <svg viewBox="0 0 80 80" width="56" height="56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="SnapFox Profile">
-            <circle cx="40" cy="40" r="38" fill="#fff1f2"/>
-            <polygon points="18,36 14,12 31,26" fill="#be123c"/>
-            <polygon points="20,33 17,17 28,26" fill="#fda4af"/>
-            <polygon points="62,36 66,12 49,26" fill="#be123c"/>
-            <polygon points="60,33 63,17 52,26" fill="#fda4af"/>
-            <polygon points="16,36 40,21 64,36 57,59 40,66 23,59" fill="#e11d48"/>
-            <polygon points="16,36 29,48 40,66 23,59" fill="#ffffff"/>
-            <polygon points="64,36 51,48 40,66 57,59" fill="#ffffff"/>
-            <polygon points="37,56 43,56 40,60" fill="#0f172a"/>
-            <circle cx="30" cy="41" r="4" fill="#0f172a"/>
-            <circle cx="50" cy="41" r="4" fill="#0f172a"/>
-            <circle cx="30.8" cy="40.2" r="1.8" fill="#38bdf8"/>
-            <circle cx="50.8" cy="40.2" r="1.8" fill="#38bdf8"/>
-          </svg>
-        </div>
-      </div>
-
-      <h2 class="font-playfair font-savage" id="profileModalTitle">Profile Settings</h2>
-      <p class="auth-sub" id="profileModalSubtitle">Manage your TunnelSnap account details and developer role.</p>
-
-      <div class="auth-error-alert" id="profileErrorAlert" style="display: none;"></div>
-
-      <form id="profileForm" class="auth-form" onsubmit="event.preventDefault();">
-        <div class="auth-field">
-          <label>Account Email</label>
-          <input type="email" id="profileEmail" readonly style="background: #f8fafc; color: #64748b; cursor: not-allowed;">
-        </div>
-
-        <div class="auth-row-2col">
-          <div class="auth-field">
-            <label>Full Name <span class="req-star">*</span></label>
-            <input type="text" id="profileName" placeholder="Your full name" required>
-          </div>
-
-          <div class="auth-field">
-            <label>Mobile Number <span class="req-star">*</span></label>
-            <div class="phone-input-group">
-              <span class="country-prefix">+91</span>
-              <input type="tel" id="profilePhone" placeholder="98765 43210" maxlength="12" required>
-            </div>
-          </div>
-        </div>
-
-        <div class="auth-row-2col">
-          <div class="auth-field">
-            <label>Primary Role</label>
-            <select id="profileRole">
-              <option value="Frontend Developer">Frontend Developer</option>
-              <option value="Fullstack Engineer">Fullstack Engineer</option>
-              <option value="Mobile QA & Testing">Mobile QA & Testing</option>
-              <option value="Freelancer / Agency">Freelancer / Agency</option>
-              <option value="Tech Lead / Founder">Tech Lead / Founder</option>
-            </select>
-          </div>
-
-          <div class="auth-field">
-            <label>Active Free Passes</label>
-            <input type="text" id="profilePasses" readonly style="background: #ecfdf5; border-color: #a7f3d0; color: #047857; font-weight: 700; cursor: default;">
-          </div>
-        </div>
-
-        <button type="submit" class="auth-submit-btn" id="btnSaveProfile">Save Profile &amp; Continue &rarr;</button>
       </form>
     </div>
   </div>

@@ -1324,8 +1324,16 @@
     if (curlSnippetCode) curlSnippetCode.textContent = `curl ${data.url}`;
 
     const activePort = data.targetPort || selectedPort || 3000;
+    const terminalPortLabel = document.getElementById('terminalPortLabel');
+    if (terminalPortLabel) terminalPortLabel.textContent = String(activePort);
     if (terminalSnippetCode) {
-      terminalSnippetCode.textContent = data.terminalCommand || `bore local ${activePort} --to bore.pub`;
+      terminalSnippetCode.textContent = data.terminalCommand || `curl -sSL ${apiUrl(`/cli/${data.sessionId}?port=${activePort}`)} | node`;
+    }
+    if (btnCopyNpxCmd && data.sessionId) {
+      const cliUrl = data.terminalCommand
+        ? (data.terminalCommand.match(/https?:\/\/\S+/) || [`${apiUrl(`/cli/${data.sessionId}?port=${activePort}`)}`])[0]
+        : `${window.location.origin}/cli/${data.sessionId}?port=${activePort}`;
+      btnCopyNpxCmd.dataset.winCmd = `(irm '${cliUrl}') | node`;
     }
 
     // Connect In-Browser Web Relay
@@ -1642,10 +1650,10 @@
     // Copy NPX Command
     btnCopyNpxCmd?.addEventListener('click', async () => {
       const port = (currentSession && currentSession.targetPort) || selectedPort || 3000;
-      const npxCmd = `npx -y localtunnel --port ${port}`;
+      const winCmd = btnCopyNpxCmd.dataset.winCmd || `npx -y localtunnel --port ${port}`;
       try {
-        await navigator.clipboard.writeText(npxCmd);
-        showToast('NPX command copied to clipboard!');
+        await navigator.clipboard.writeText(winCmd);
+        showToast('PowerShell command copied to clipboard!');
       } catch (e) {
         showToast('Failed to copy');
       }
