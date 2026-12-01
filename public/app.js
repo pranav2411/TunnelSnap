@@ -339,15 +339,9 @@
   }
 
   function updateLaunchButtonText() {
-    const passes = currentUser ? (currentUser.freePasses ?? 10) : 10;
-    if (selectedMinutes === 5 && passes > 0) {
-      btnLaunchText.textContent = `Launch 5-Min Free Session (${passes} Passes Left)`;
-      btnLaunchTunnel.style.background = 'linear-gradient(135deg, #10b981, #059669)';
-    } else {
-      const price = selectedMinutes === 5 ? 5 : selectedPrice;
-      btnLaunchText.textContent = `Pay ₹${price} & Launch ${selectedMinutes}-Min Tunnel ->`;
-      btnLaunchTunnel.style.background = 'linear-gradient(135deg, #4f46e5, #4338ca)';
-    }
+    if (!btnLaunchText || !btnLaunchTunnel) return;
+    btnLaunchText.textContent = `Launch ${selectedMinutes}-Min Free Tunnel ->`;
+    btnLaunchTunnel.style.background = 'linear-gradient(135deg, #e11d48, #be123c)';
   }
 
   // Open Auth Modal in specific mode
@@ -739,7 +733,7 @@
     }
   }
 
-  // Launch Button Click Handler
+  // Launch Button Click Handler (100% Free for all durations)
   function handleLaunchClick() {
     if (!currentUser || !currentUser.loggedIn) {
       openAuthModal('signup');
@@ -747,19 +741,7 @@
     }
 
     selectedPort = parseInt(portInput.value, 10) || 3000;
-    const passes = currentUser.freePasses ?? 10;
-
-    // If 5-Min and free passes are available, launch immediately without payment
-    if (selectedMinutes === 5 && passes > 0) {
-      currentUser.freePasses = Math.max(0, passes - 1);
-      localStorage.setItem('tunnelsnap_current_user', JSON.stringify(currentUser));
-      updateCreditsDisplay();
-      startSession(selectedPort, 5, '5-Min Free Pass');
-    } else {
-      // Directly Open Official Razorpay Checkout Popup
-      const price = selectedMinutes === 5 ? 5 : selectedPrice;
-      triggerDirectRazorpayCheckout(selectedMinutes, price, 'start');
-    }
+    startSession(selectedPort, selectedMinutes, `${selectedMinutes}-Min Free Tunnel`);
   }
 
   // Directly Open Official Razorpay Checkout (No intermediate QR modal)
@@ -1161,10 +1143,13 @@
 
     relayWs.onopen = () => {
       console.log('[Relay] In-browser relay live for session:', sessionId);
+      const viaDesktop = Boolean(window.tunnelSnapDesktop);
       const viaExt = Boolean(document.documentElement.dataset.tunnelsnapExtension);
-      updateRelayStatus('live', viaExt
-        ? `Relaying localhost:${targetPort} via Extension (CORS-Free)`
-        : `Relaying localhost:${targetPort} live from this tab`);
+      updateRelayStatus('live', viaDesktop
+        ? `Relaying localhost:${targetPort} via Desktop App (CORS-Free)`
+        : (viaExt
+          ? `Relaying localhost:${targetPort} via Extension (CORS-Free)`
+          : `Relaying localhost:${targetPort} live from this tab`));
     };
 
     relayWs.onmessage = async (evt) => {
@@ -1245,7 +1230,21 @@
     try {
       let status, respHeaders, bodyContent, isBase64;
 
-      if (document.documentElement.dataset.tunnelsnapExtension) {
+      if (window.tunnelSnapDesktop && typeof window.tunnelSnapDesktop.fetchLocal === 'function') {
+        const deskResp = await window.tunnelSnapDesktop.fetchLocal({
+          url: localUrl,
+          method: fetchOpts.method,
+          headers: fetchOpts.headers,
+          body: fetchOpts.body
+        });
+        if (!deskResp || !deskResp.ok) {
+          throw new Error((deskResp && deskResp.error) || 'Desktop relay fetch failed');
+        }
+        status = deskResp.status;
+        respHeaders = deskResp.headers || {};
+        bodyContent = deskResp.body;
+        isBase64 = Boolean(deskResp.isBase64);
+      } else if (document.documentElement.dataset.tunnelsnapExtension) {
         const extResp = await fetchViaExtension({
           url: localUrl,
           method: fetchOpts.method,
@@ -1398,9 +1397,24 @@
   }
 
   // Extend Session (+ min)
-  function extendSession(addMinutes, priceInr) {
+  async function extendSession(addMinutes) {
     if (!currentSession) return;
-    triggerDirectRazorpayCheckout(addMinutes, priceInr, 'extend');
+    try {
+      const res = await fetch(apiUrl('/api/tunnel/extend'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ addMinutes })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Could not extend tunnel');
+      }
+      totalSessionSecs += addMinutes * 60;
+      remainingSecs = data.remainingSeconds;
+      showToast(`Extended tunnel by +${addMinutes} minutes (Free)!`);
+    } catch (err) {
+      showToast(err.message || 'Could not extend session');
+    }
   }
 
   // Revoke / Stop Session (Custom UI Dialog)

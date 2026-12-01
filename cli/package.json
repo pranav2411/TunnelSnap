@@ -1,0 +1,19 @@
+{
+  "name": "tunnelsnap",
+  "version": "1.0.0",
+  "description": "Zero-config localhost tunneling CLI for TunnelSnap — share localhost over 4G/5G and remote Wi-Fi",
+  "bin": {
+    "tunnelsnap": "./bin/tunnelsnap.js"
+  },
+  "keywords": [
+    "localhost",
+    "tunnel",
+    "qr",
+    "reverse-proxy",
+    "tunnelsnap"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}

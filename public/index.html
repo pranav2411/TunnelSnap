@@ -1,27 +1,34 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TunnelSnap - Global Access for Your Local Apps</title>
-  <meta name="description" content="Access locally hosted applications from anywhere, anytime for developers testing their products. 10 free passes, time-limited tunnels, and instant QR code sharing.">
+  <meta name="description"
+    content="Access locally hosted applications from anywhere, anytime for developers testing their products. 10 free passes, time-limited tunnels, and instant QR code sharing.">
   <meta name="tunnelsnap-api" content="https://tunnelsnap-backend.onrender.com">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <meta property="og:type" content="website">
   <meta property="og:title" content="TunnelSnap — Global Access for Your Local Apps">
-  <meta property="og:description" content="Instant, time-limited localhost tunnels with QR code sharing over 4G/5G and remote Wi-Fi. 10 free passes included.">
+  <meta property="og:description"
+    content="Instant, time-limited localhost tunnels with QR code sharing over 4G/5G and remote Wi-Fi. 10 free passes included.">
   <meta property="og:image" content="/tunnelsnap-hero.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="TunnelSnap — Global Access for Your Local Apps">
-  <meta name="twitter:description" content="Instant, time-limited localhost tunnels with QR code sharing. 10 free passes included.">
+  <meta name="twitter:description"
+    content="Instant, time-limited localhost tunnels with QR code sharing. 10 free passes included.">
   <meta name="twitter:image" content="/tunnelsnap-hero.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Red+Rose:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Red+Rose:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap"
+    rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=5.8">
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
+
 <body>
   <div class="scroll-progress-bar" id="scrollProgressBar"></div>
 
@@ -51,7 +58,12 @@
         <!-- Logged Out View -->
         <div class="nav-auth-logged-out" id="navLoggedOut">
           <button class="free-credits-badge" id="btnNavGetFree" title="Create an account to get 10 free passes">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 4.8 0 0 1 12 8a4.8 4.8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <rect x="3" y="8" width="18" height="4" rx="1" />
+              <path d="M12 8v13" />
+              <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" />
+              <path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 4.8 0 0 1 12 8a4.8 4.8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5" />
+            </svg>
             <span>Get 10 Free Passes</span>
           </button>
           <button class="nav-btn-link" id="btnOpenLogin">Log in</button>
@@ -64,15 +76,27 @@
             <span class="live-dot pulse"></span>
             <span id="navCreditsText">10 Free Passes Active</span>
           </div>
-          <div class="user-profile-pill" id="userProfilePill">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <button type="button" class="user-profile-pill" id="userProfilePill" title="Open Profile Settings">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
             <span class="user-name-text" id="navUserName">Developer</span>
-          </div>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
           <button class="nav-btn-logout" id="btnLogout" title="Log out of account">Log out</button>
         </div>
 
-        <button type="button" class="mobile-menu-btn" id="btnMobileMenu" aria-label="Toggle navigation menu" aria-expanded="false">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        <button type="button" class="mobile-menu-btn" id="btnMobileMenu" aria-label="Toggle navigation menu"
+          aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="17" x2="20" y2="17" />
+          </svg>
         </button>
       </div>
     </div>
@@ -82,7 +106,8 @@
       <a href="#console">Console</a>
       <a href="#pricing">Pricing</a>
       <a href="#features">Features</a>
-      <a href="#console" onclick="document.getElementById('btnOpenLogin') && document.getElementById('btnOpenLogin').click();">Log in</a>
+      <a href="#console"
+        onclick="document.getElementById('btnOpenLogin') && document.getElementById('btnOpenLogin').click();">Log in</a>
     </nav>
   </header>
 
@@ -92,7 +117,7 @@
       <div class="hero-copy-col">
         <div class="hero-pill">
           <span class="live-dot pulse"></span>
-          <span>Zero-Config Localhost Relay &bull; 10 Free Passes</span>
+          <span>Zero-Config Localhost Relay &bull; 100% Free</span>
         </div>
 
         <h1 class="hero-title font-playfair font-savage">
@@ -101,7 +126,8 @@
 
         <p class="hero-subtitle">
           Access your locally hosted applications from anywhere, anytime on any mobile phone or remote computer.
-          Zero port-forwarding, time-limited auto-revocation, and instant QR code scanning for seamless developer testing.
+          Zero port-forwarding, time-limited auto-revocation, and instant QR code scanning for seamless developer
+          testing.
         </p>
 
         <div class="hero-actions">
@@ -119,102 +145,107 @@
       <div class="hero-visual-col">
         <div class="hero-mascot-stage" id="heroMascotStage">
           <!-- Custom Interactive Vector Scene: SnapFox Connecting Localhost to Mobile -->
-          <svg class="hero-mascot-svg" id="heroFoxSvg" viewBox="0 0 480 360" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="SnapFox connecting localhost to mobile">
+          <svg class="hero-mascot-svg" id="heroFoxSvg" viewBox="0 0 480 360" fill="none"
+            xmlns="http://www.w3.org/2000/svg" aria-label="SnapFox connecting localhost to mobile">
             <defs>
               <radialGradient id="portalGlow" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#e11d48" stop-opacity="0.22"/>
-                <stop offset="65%" stop-color="#fda4af" stop-opacity="0.1"/>
-                <stop offset="100%" stop-color="#f8fafc" stop-opacity="0"/>
+                <stop offset="0%" stop-color="#e11d48" stop-opacity="0.22" />
+                <stop offset="65%" stop-color="#fda4af" stop-opacity="0.1" />
+                <stop offset="100%" stop-color="#f8fafc" stop-opacity="0" />
               </radialGradient>
               <linearGradient id="foxMain" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#f43f5e"/>
-                <stop offset="100%" stop-color="#e11d48"/>
+                <stop offset="0%" stop-color="#f43f5e" />
+                <stop offset="100%" stop-color="#e11d48" />
               </linearGradient>
               <linearGradient id="foxDark" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#be123c"/>
-                <stop offset="100%" stop-color="#9f1239"/>
+                <stop offset="0%" stop-color="#be123c" />
+                <stop offset="100%" stop-color="#9f1239" />
               </linearGradient>
             </defs>
 
             <!-- Soft Background Clouds & Portal Rings -->
-            <circle cx="240" cy="175" r="135" fill="url(#portalGlow)"/>
-            <circle cx="240" cy="175" r="98" stroke="#fecdd3" stroke-width="2" stroke-dasharray="6 6"/>
-            <circle cx="240" cy="175" r="76" stroke="#fda4af" stroke-width="1.5"/>
-            <ellipse cx="95" cy="90" rx="44" ry="16" fill="#fff1f2"/>
-            <ellipse cx="385" cy="84" rx="48" ry="18" fill="#f1f5f9"/>
+            <circle cx="240" cy="175" r="135" fill="url(#portalGlow)" />
+            <circle cx="240" cy="175" r="98" stroke="#fecdd3" stroke-width="2" stroke-dasharray="6 6" />
+            <circle cx="240" cy="175" r="76" stroke="#fda4af" stroke-width="1.5" />
+            <ellipse cx="95" cy="90" rx="44" ry="16" fill="#fff1f2" />
+            <ellipse cx="385" cy="84" rx="48" ry="18" fill="#f1f5f9" />
 
             <!-- Left Mini Laptop (localhost:3000) -->
             <g transform="translate(38, 178)">
-              <rect x="6" y="0" width="84" height="56" rx="7" fill="#0f172a" stroke="#334155" stroke-width="2"/>
-              <rect x="13" y="8" width="70" height="40" rx="3" fill="#1e293b"/>
-              <rect x="20" y="16" width="38" height="4" rx="2" fill="#38bdf8"/>
-              <rect x="20" y="24" width="52" height="4" rx="2" fill="#34d399"/>
-              <rect x="20" y="32" width="30" height="4" rx="2" fill="#94a3b8"/>
-              <path d="M0 58 H96 L90 66 H6 Z" fill="#cbd5e1"/>
+              <rect x="6" y="0" width="84" height="56" rx="7" fill="#0f172a" stroke="#334155" stroke-width="2" />
+              <rect x="13" y="8" width="70" height="40" rx="3" fill="#1e293b" />
+              <rect x="20" y="16" width="38" height="4" rx="2" fill="#38bdf8" />
+              <rect x="20" y="24" width="52" height="4" rx="2" fill="#34d399" />
+              <rect x="20" y="32" width="30" height="4" rx="2" fill="#94a3b8" />
+              <path d="M0 58 H96 L90 66 H6 Z" fill="#cbd5e1" />
             </g>
 
             <!-- Right Floating Smartphone -->
             <g transform="translate(370, 148)">
-              <rect x="0" y="0" width="64" height="104" rx="12" fill="#0f172a" stroke="#334155" stroke-width="2.5"/>
-              <rect x="6" y="10" width="52" height="82" rx="6" fill="#ffffff"/>
-              <rect x="22" y="4" width="20" height="3" rx="1.5" fill="#475569"/>
-              <rect x="12" y="20" width="40" height="10" rx="3" fill="#fff1f2"/>
-              <rect x="12" y="36" width="40" height="22" rx="5" fill="#e11d48"/>
-              <rect x="16" y="44" width="32" height="5" rx="2" fill="#ffffff"/>
-              <rect x="12" y="65" width="28" height="5" rx="2" fill="#cbd5e1"/>
-              <rect x="12" y="74" width="36" height="5" rx="2" fill="#e2e8f0"/>
+              <rect x="0" y="0" width="64" height="104" rx="12" fill="#0f172a" stroke="#334155" stroke-width="2.5" />
+              <rect x="6" y="10" width="52" height="82" rx="6" fill="#ffffff" />
+              <rect x="22" y="4" width="20" height="3" rx="1.5" fill="#475569" />
+              <rect x="12" y="20" width="40" height="10" rx="3" fill="#fff1f2" />
+              <rect x="12" y="36" width="40" height="22" rx="5" fill="#e11d48" />
+              <rect x="16" y="44" width="32" height="5" rx="2" fill="#ffffff" />
+              <rect x="12" y="65" width="28" height="5" rx="2" fill="#cbd5e1" />
+              <rect x="12" y="74" width="36" height="5" rx="2" fill="#e2e8f0" />
             </g>
 
             <!-- Glowing Connection Cables (Animated Data Flow) -->
-            <path d="M134 210 C168 210, 172 222, 198 222" stroke="#fda4af" stroke-width="3.5" stroke-linecap="round"/>
-            <path class="hero-cable-flow" d="M134 210 C168 210, 172 222, 198 222" stroke="#e11d48" stroke-width="3.5" stroke-linecap="round"/>
-            <path d="M282 222 C318 222, 326 196, 368 196" stroke="#bae6fd" stroke-width="3.5" stroke-linecap="round"/>
-            <path class="hero-cable-flow" d="M282 222 C318 222, 326 196, 368 196" stroke="#0ea5e9" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M134 210 C168 210, 172 222, 198 222" stroke="#fda4af" stroke-width="3.5" stroke-linecap="round" />
+            <path class="hero-cable-flow" d="M134 210 C168 210, 172 222, 198 222" stroke="#e11d48" stroke-width="3.5"
+              stroke-linecap="round" />
+            <path d="M282 222 C318 222, 326 196, 368 196" stroke="#bae6fd" stroke-width="3.5" stroke-linecap="round" />
+            <path class="hero-cable-flow" d="M282 222 C318 222, 326 196, 368 196" stroke="#0ea5e9" stroke-width="3.5"
+              stroke-linecap="round" />
 
             <!-- SnapFox Body (Dark Slate Developer Hoodie) -->
             <g id="heroFoxBody">
               <!-- Fox Tail -->
-              <path d="M196 252 C156 262, 146 232, 166 218 C178 210, 192 226, 200 242 Z" fill="url(#foxMain)"/>
-              <path d="M158 232 C154 222, 162 216, 170 220 C166 226, 164 230, 158 232 Z" fill="#fff1f2"/>
+              <path d="M196 252 C156 262, 146 232, 166 218 C178 210, 192 226, 200 242 Z" fill="url(#foxMain)" />
+              <path d="M158 232 C154 222, 162 216, 170 220 C166 226, 164 230, 158 232 Z" fill="#fff1f2" />
               <!-- Hoodie Torso -->
-              <path d="M192 204 C192 184, 288 184, 288 204 L296 266 C296 274, 288 280, 280 280 H200 C192 280, 184 274, 184 266 Z" fill="#1e293b"/>
-              <path d="M214 196 L240 222 L266 196" fill="#0f172a"/>
+              <path
+                d="M192 204 C192 184, 288 184, 288 204 L296 266 C296 274, 288 280, 280 280 H200 C192 280, 184 274, 184 266 Z"
+                fill="#1e293b" />
+              <path d="M214 196 L240 222 L266 196" fill="#0f172a" />
               <!-- Hoodie Pocket & Drawstrings -->
-              <path d="M216 244 H264 L268 268 H212 Z" fill="#0f172a" opacity="0.65"/>
-              <line x1="230" y1="208" x2="228" y2="232" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round"/>
-              <line x1="250" y1="208" x2="252" y2="232" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M216 244 H264 L268 268 H212 Z" fill="#0f172a" opacity="0.65" />
+              <line x1="230" y1="208" x2="228" y2="232" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round" />
+              <line x1="250" y1="208" x2="252" y2="232" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round" />
               <!-- Paws holding cables -->
-              <circle cx="194" cy="224" r="11" fill="url(#foxDark)"/>
-              <circle cx="286" cy="224" r="11" fill="url(#foxDark)"/>
+              <circle cx="194" cy="224" r="11" fill="url(#foxDark)" />
+              <circle cx="286" cy="224" r="11" fill="url(#foxDark)" />
             </g>
 
             <!-- SnapFox Geometric Head (Tracks Cursor Slightly) -->
             <g id="heroFoxHead">
               <!-- Left & Right Ears -->
               <g class="fox-ear-twitch">
-                <polygon points="196,136 184,78 224,112" fill="url(#foxDark)"/>
-                <polygon points="198,128 190,90 218,112" fill="#fda4af"/>
+                <polygon points="196,136 184,78 224,112" fill="url(#foxDark)" />
+                <polygon points="198,128 190,90 218,112" fill="#fda4af" />
               </g>
-              <polygon points="284,136 296,78 256,112" fill="url(#foxDark)"/>
-              <polygon points="282,128 290,90 262,112" fill="#fda4af"/>
+              <polygon points="284,136 296,78 256,112" fill="url(#foxDark)" />
+              <polygon points="282,128 290,90 262,112" fill="#fda4af" />
               <!-- Face Base -->
-              <polygon points="186,138 240,104 294,138 278,186 240,202 202,186" fill="url(#foxMain)"/>
+              <polygon points="186,138 240,104 294,138 278,186 240,202 202,186" fill="url(#foxMain)" />
               <!-- Geometric Cheeks -->
-              <polygon points="186,138 214,164 240,202 202,186" fill="#fff1f2"/>
-              <polygon points="294,138 266,164 240,202 278,186" fill="#fff1f2"/>
+              <polygon points="186,138 214,164 240,202 202,186" fill="#fff1f2" />
+              <polygon points="294,138 266,164 240,202 278,186" fill="#fff1f2" />
               <!-- Forehead Diamond -->
-              <polygon points="240,104 252,130 240,144 228,130" fill="#fb7185" opacity="0.7"/>
+              <polygon points="240,104 252,130 240,144 228,130" fill="#fb7185" opacity="0.7" />
               <!-- Nose -->
-              <polygon points="234,182 246,182 240,190" fill="#0f172a"/>
+              <polygon points="234,182 246,182 240,190" fill="#0f172a" />
               <!-- Eyes (Blink & Follow Cursor) -->
               <g class="fox-eye-blink">
-                <circle cx="218" cy="150" r="8.5" fill="#0f172a"/>
-                <circle cx="262" cy="150" r="8.5" fill="#0f172a"/>
+                <circle cx="218" cy="150" r="8.5" fill="#0f172a" />
+                <circle cx="262" cy="150" r="8.5" fill="#0f172a" />
                 <g id="heroFoxEyes">
-                  <circle cx="219" cy="149" r="4" fill="#38bdf8"/>
-                  <circle cx="263" cy="149" r="4" fill="#38bdf8"/>
-                  <circle cx="220.5" cy="147.5" r="1.5" fill="#ffffff"/>
-                  <circle cx="264.5" cy="147.5" r="1.5" fill="#ffffff"/>
+                  <circle cx="219" cy="149" r="4" fill="#38bdf8" />
+                  <circle cx="263" cy="149" r="4" fill="#38bdf8" />
+                  <circle cx="220.5" cy="147.5" r="1.5" fill="#ffffff" />
+                  <circle cx="264.5" cy="147.5" r="1.5" fill="#ffffff" />
                 </g>
               </g>
             </g>
@@ -284,15 +315,20 @@
       </div>
 
       <div class="how-steps-grid">
-        
+
         <!-- Step 1 -->
         <div class="how-card">
           <div class="how-step-num">01</div>
           <div class="how-icon-box">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="3" width="20" height="14" rx="2" />
+              <line x1="8" y1="21" x2="16" y2="21" />
+              <line x1="12" y1="17" x2="12" y2="21" />
+            </svg>
           </div>
           <h3>Run Your Local App</h3>
-          <p>Start your development server on your laptop as you normally do (e.g. Next.js on <code>:3000</code>, Vite on <code>:5173</code>, or Flask on <code>:5000</code>).</p>
+          <p>Start your development server on your laptop as you normally do (e.g. Next.js on <code>:3000</code>, Vite
+            on <code>:5173</code>, or Flask on <code>:5000</code>).</p>
           <div class="how-code-pill">
             <code>npm run dev</code>
           </div>
@@ -302,10 +338,14 @@
         <div class="how-card">
           <div class="how-step-num">02</div>
           <div class="how-icon-box">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
           </div>
           <h3>Pick Duration & Pass</h3>
-          <p>Choose your testing time limit (5m, 15m, 30m, 1h, up to 3h). Use one of your <strong>10 Free Trial Passes</strong> or pay micro-rates starting at ₹5.</p>
+          <p>Choose your testing time limit (5m, 15m, 30m, 1h, up to 3h). Use one of your <strong>10 Free Trial
+              Passes</strong> or pay micro-rates starting at ₹5.</p>
           <div class="how-tag-pill">
             <span>10 Free Passes for Every Account</span>
           </div>
@@ -315,10 +355,14 @@
         <div class="how-card">
           <div class="how-step-num">03</div>
           <div class="how-icon-box">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="5" y="2" width="14" height="20" rx="2" />
+              <line x1="12" y1="18" x2="12.01" y2="18" />
+            </svg>
           </div>
           <h3>Scan QR on Any Device</h3>
-          <p>Point any mobile phone camera (iPhone or Android) at the screen to open the app over <strong>Cellular 4G/5G or any Wi-Fi</strong>. Or copy the direct link for other laptops.</p>
+          <p>Point any mobile phone camera (iPhone or Android) at the screen to open the app over <strong>Cellular 4G/5G
+              or any Wi-Fi</strong>. Or copy the direct link for other laptops.</p>
           <div class="how-tag-pill">
             <span>Instant HTTP 200 • Zero 403 Errors</span>
           </div>
@@ -328,10 +372,14 @@
         <div class="how-card">
           <div class="how-step-num">04</div>
           <div class="how-icon-box">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
           </div>
           <h3>Automatic Auto-Revoke</h3>
-          <p>When the live session timer hits zero, the tunnel automatically self-destructs and access is closed. Your local machine is never left exposed.</p>
+          <p>When the live session timer hits zero, the tunnel automatically self-destructs and access is closed. Your
+            local machine is never left exposed.</p>
           <div class="how-tag-pill">
             <span>Strict Max Cap: 3 Hours</span>
           </div>
@@ -349,11 +397,15 @@
               <span>LIVE ARCHITECTURE TOPOLOGY</span>
             </div>
             <h3 class="arch-stage-title font-savage">Zero-Config Global Relay in Action</h3>
-            <p class="arch-stage-desc">Direct TCP tunnel streams your localhost to any cellular phone or remote browser across the world.</p>
+            <p class="arch-stage-desc">Direct TCP tunnel streams your localhost to any cellular phone or remote browser
+              across the world.</p>
           </div>
           <div class="arch-stage-actions">
-            <button class="btn-ping-sim" id="btnPingSim" type="button" title="Send a simulated test packet across the network">
-              <svg class="ping-icon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <button class="btn-ping-sim" id="btnPingSim" type="button"
+              title="Send a simulated test packet across the network">
+              <svg class="ping-icon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+              </svg>
               <span>Simulate Data Stream</span>
             </button>
             <div class="ping-status-pill" id="pingStatusPill">
@@ -365,7 +417,7 @@
 
         <!-- The Visual Diagram Canvas -->
         <div class="arch-interactive-canvas">
-          
+
           <!-- 1. Left Device: Host Laptop (Illustrated) -->
           <div class="arch-card-device host-device">
             <div class="device-card-header">
@@ -388,8 +440,10 @@
                     <span class="term-title">terminal — dev-server</span>
                   </div>
                   <div class="term-body">
-                    <div class="term-line prompt"><span class="term-path">~/my-app</span> <span class="term-cmd">npm run dev</span></div>
-                    <div class="term-line success">&gt; ready on <span class="term-link">http://localhost:3000</span></div>
+                    <div class="term-line prompt"><span class="term-path">~/my-app</span> <span class="term-cmd">npm run
+                        dev</span></div>
+                    <div class="term-line success">&gt; ready on <span class="term-link">http://localhost:3000</span>
+                    </div>
                     <div class="term-line dim">&gt; watching for file changes...</div>
                     <div class="term-line cursor-line"><span class="term-caret"></span></div>
                   </div>
@@ -418,7 +472,9 @@
               <div class="laser-packet packet-ghost" id="packet1b"></div>
             </div>
             <div class="connector-pill">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
               <span>Outbound TCP Tunnel</span>
             </div>
           </div>
@@ -437,7 +493,8 @@
               <div class="core-reactor">
                 <div class="reactor-glow"></div>
                 <div class="reactor-icon">
-                  <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2"
+                    stroke-linecap="round" stroke-linejoin="round">
                     <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
                   </svg>
                 </div>
@@ -447,7 +504,7 @@
             <div class="device-details text-center">
               <h4 class="device-name font-savage">Global Ephemeral Relay</h4>
               <p class="device-sub">High-throughput TCP tunnel proxy with strict time-locked auto-revocation</p>
-              
+
               <div class="relay-specs-grid">
                 <div class="relay-stat">
                   <span class="r-label">Direct Status</span>
@@ -477,7 +534,10 @@
               <div class="laser-packet packet-ghost-cyan" id="packet2b"></div>
             </div>
             <div class="connector-pill">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
               <span>Instant Routing</span>
             </div>
           </div>
@@ -499,7 +559,11 @@
                   <div class="phone-speaker-island"></div>
                   <div class="phone-screen">
                     <div class="phone-url-bar">
-                      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.5">
+                        <rect x="3" y="11" width="18" height="11" rx="2" />
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                      </svg>
                       <span class="url-text">bore.pub:38421</span>
                     </div>
                     <div class="phone-app-preview">
@@ -549,7 +613,8 @@
             </div>
 
             <div class="device-details border-top-subtle">
-              <p class="device-sub text-center">Accessible on cellular networks, coffee shop Wi-Fi, client offices, anywhere in the world without VPN or network configuration.</p>
+              <p class="device-sub text-center">Accessible on cellular networks, coffee shop Wi-Fi, client offices,
+                anywhere in the world without VPN or network configuration.</p>
             </div>
           </div>
 
@@ -558,19 +623,28 @@
         <!-- Bottom Interactive Diagnostic Bar -->
         <div class="arch-diag-bar">
           <div class="diag-item">
-            <svg class="diag-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <svg class="diag-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+            </svg>
             <span class="diag-title">Instant Setup:</span>
             <span class="diag-val">1 Click • No CLI installation required</span>
           </div>
           <div class="diag-divider"></div>
           <div class="diag-item">
-            <svg class="diag-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <svg class="diag-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2.2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </svg>
             <span class="diag-title">Protected:</span>
             <span class="diag-val">Auto-terminates after timer runs out</span>
           </div>
           <div class="diag-divider"></div>
           <div class="diag-item">
-            <svg class="diag-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            <svg class="diag-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2.2">
+              <rect x="5" y="2" width="14" height="20" rx="2" />
+              <line x1="12" y1="18" x2="12.01" y2="18" />
+            </svg>
             <span class="diag-title">Cross-Platform:</span>
             <span class="diag-val">iOS, Android, macOS, Windows, Linux</span>
           </div>
@@ -588,35 +662,37 @@
       <div class="card console-locked-card" id="consoleLockedCard">
         <div class="locked-mascot-halo">
           <!-- Pose 2: Security Guard SnapFox with Keycard & Padlock -->
-          <svg viewBox="0 0 120 120" width="96" height="96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="SnapFox Console Guard">
-            <circle cx="60" cy="60" r="54" fill="#fff1f2"/>
+          <svg viewBox="0 0 120 120" width="96" height="96" fill="none" xmlns="http://www.w3.org/2000/svg"
+            aria-label="SnapFox Console Guard">
+            <circle cx="60" cy="60" r="54" fill="#fff1f2" />
             <!-- Ears -->
-            <polygon points="30,52 24,20 48,38" fill="#be123c"/>
-            <polygon points="32,48 28,27 44,38" fill="#fda4af"/>
-            <polygon points="90,52 96,20 72,38" fill="#be123c"/>
-            <polygon points="88,48 92,27 76,38" fill="#fda4af"/>
+            <polygon points="30,52 24,20 48,38" fill="#be123c" />
+            <polygon points="32,48 28,27 44,38" fill="#fda4af" />
+            <polygon points="90,52 96,20 72,38" fill="#be123c" />
+            <polygon points="88,48 92,27 76,38" fill="#fda4af" />
             <!-- Hoodie shoulders -->
-            <path d="M26 104 C28 84, 92 84, 94 104 Z" fill="#1e293b"/>
+            <path d="M26 104 C28 84, 92 84, 94 104 Z" fill="#1e293b" />
             <!-- Head -->
-            <polygon points="26,52 60,32 94,52 84,82 60,92 36,82" fill="#e11d48"/>
-            <polygon points="26,52 44,68 60,92 36,82" fill="#ffffff"/>
-            <polygon points="94,52 76,68 60,92 84,82" fill="#ffffff"/>
-            <polygon points="56,78 64,78 60,84" fill="#0f172a"/>
+            <polygon points="26,52 60,32 94,52 84,82 60,92 36,82" fill="#e11d48" />
+            <polygon points="26,52 44,68 60,92 36,82" fill="#ffffff" />
+            <polygon points="94,52 76,68 60,92 84,82" fill="#ffffff" />
+            <polygon points="56,78 64,78 60,84" fill="#0f172a" />
             <!-- Eyes -->
-            <circle cx="46" cy="58" r="5.5" fill="#0f172a"/>
-            <circle cx="74" cy="58" r="5.5" fill="#0f172a"/>
-            <circle cx="47" cy="57" r="2.4" fill="#38bdf8"/>
-            <circle cx="75" cy="57" r="2.4" fill="#38bdf8"/>
+            <circle cx="46" cy="58" r="5.5" fill="#0f172a" />
+            <circle cx="74" cy="58" r="5.5" fill="#0f172a" />
+            <circle cx="47" cy="57" r="2.4" fill="#38bdf8" />
+            <circle cx="75" cy="57" r="2.4" fill="#38bdf8" />
             <!-- Mini Padlock Badge -->
-            <rect x="49" y="88" width="22" height="17" rx="4" fill="#0f172a" stroke="#ffffff" stroke-width="2"/>
-            <path d="M54 88 V83 A6 6 0 0 1 66 83 V88" stroke="#e11d48" stroke-width="2.5" fill="none"/>
-            <circle cx="60" cy="96" r="2" fill="#38bdf8"/>
+            <rect x="49" y="88" width="22" height="17" rx="4" fill="#0f172a" stroke="#ffffff" stroke-width="2" />
+            <path d="M54 88 V83 A6 6 0 0 1 66 83 V88" stroke="#e11d48" stroke-width="2.5" fill="none" />
+            <circle cx="60" cy="96" r="2" fill="#38bdf8" />
           </svg>
           <span class="locked-mascot-badge">10 Free Passes</span>
         </div>
         <h2 class="font-savage">Developer Console Locked</h2>
         <p class="locked-subtitle">
-          Please log in or create a free account to access the tunnel console and activate your <strong>10 free testing passes</strong>.
+          Please log in or create a free account to access the tunnel console and activate your <strong>10 free testing
+            passes</strong>.
         </p>
 
         <div class="locked-perks">
@@ -633,19 +709,20 @@
 
       <!-- UNLOCKED CONSOLE STATE (Displayed only when user is logged in) -->
       <div class="unlocked-console-wrapper" id="consoleUnlockedWrapper" style="display: none;">
-        
+
         <!-- Welcome / Account Banner -->
         <div class="user-welcome-banner">
           <div class="welcome-text">
             <span class="welcome-greeting">Active Session for <strong id="userDisplayName">Developer</strong></span>
-            <span class="welcome-sub">Console is unlocked. You have <strong id="activePassCountLabel">10 Free Passes</strong> ready to use.</span>
+            <span class="welcome-sub">Console is unlocked. You have <strong id="activePassCountLabel">10 Free
+                Passes</strong> ready to use.</span>
           </div>
           <button class="btn-refresh-passes" id="btnRefreshHealth" title="Check server health">Check Server</button>
         </div>
 
         <!-- Interactive Controller Card -->
         <div class="card console-card">
-          
+
           <div class="console-header">
             <div class="console-title-group">
               <span class="step-badge">1</span>
@@ -668,7 +745,7 @@
           </div>
 
           <div class="console-body">
-            
+
             <!-- Port Selection -->
             <div class="form-row">
               <div class="form-col">
@@ -699,69 +776,69 @@
               <!-- Duration & Pricing Selector -->
               <div class="form-col">
                 <label class="input-label">Access Duration (Definite Time Limit):</label>
-                
+
                 <div class="pricing-selector" id="pricingSelector">
                   <!-- 5 Min Free -->
-                  <div class="price-option active" data-minutes="5" data-price="0" data-paidprice="5">
+                  <div class="price-option active" data-minutes="5" data-price="0" data-paidprice="0">
                     <div class="option-header">
                       <span class="opt-time">5 Min</span>
-                      <span class="opt-badge free-badge" id="badge5min">FREE PASS</span>
+                      <span class="opt-badge free-badge" id="badge5min">FREE</span>
                     </div>
-                    <div class="opt-price" id="price5min">₹0 <span>(Trial Pass)</span></div>
+                    <div class="opt-price" id="price5min">FREE</div>
                     <div class="opt-desc">Quick UI & QA check</div>
                   </div>
 
                   <!-- 15 Min (Most Popular) -->
-                  <div class="price-option" data-minutes="15" data-price="10" data-paidprice="10">
+                  <div class="price-option" data-minutes="15" data-price="0" data-paidprice="0">
                     <div class="option-header">
                       <span class="opt-time">15 Min</span>
                       <span class="opt-badge popular-badge">POPULAR</span>
                     </div>
-                    <div class="opt-price">₹10</div>
+                    <div class="opt-price">FREE</div>
                     <div class="opt-desc">Feature & flow testing</div>
                   </div>
 
                   <!-- 30 Min -->
-                  <div class="price-option" data-minutes="30" data-price="25" data-paidprice="25">
+                  <div class="price-option" data-minutes="30" data-price="0" data-paidprice="0">
                     <div class="option-header">
                       <span class="opt-time">30 Min</span>
                     </div>
-                    <div class="opt-price">₹25</div>
+                    <div class="opt-price">FREE</div>
                     <div class="opt-desc">Full team testing</div>
                   </div>
 
                   <!-- 1 Hour -->
-                  <div class="price-option" data-minutes="60" data-price="45" data-paidprice="45">
+                  <div class="price-option" data-minutes="60" data-price="0" data-paidprice="0">
                     <div class="option-header">
                       <span class="opt-time">1 Hour</span>
                     </div>
-                    <div class="opt-price">₹45</div>
+                    <div class="opt-price">FREE</div>
                     <div class="opt-desc">Client presentation</div>
                   </div>
 
                   <!-- 2 Hours -->
-                  <div class="price-option" data-minutes="120" data-price="80" data-paidprice="80">
+                  <div class="price-option" data-minutes="120" data-price="0" data-paidprice="0">
                     <div class="option-header">
                       <span class="opt-time">2 Hours</span>
                     </div>
-                    <div class="opt-price">₹80</div>
+                    <div class="opt-price">FREE</div>
                     <div class="opt-desc">Extended debugging</div>
                   </div>
 
                   <!-- 3 Hours Max -->
-                  <div class="price-option" data-minutes="180" data-price="110" data-paidprice="110">
+                  <div class="price-option" data-minutes="180" data-price="0" data-paidprice="0">
                     <div class="option-header">
                       <span class="opt-time">3 Hours</span>
                       <span class="opt-badge max-badge">MAX</span>
                     </div>
-                    <div class="opt-price">₹110</div>
+                    <div class="opt-price">FREE</div>
                     <div class="opt-desc">Full sprint review</div>
                   </div>
                 </div>
 
                 <!-- Launch Action Button -->
                 <button class="btn-launch" id="btnLaunchTunnel">
-                  <span id="btnLaunchText">Launch 5-Min Free Session (Uses 1 Trial Pass)</span>
+                  <span id="btnLaunchText">Launch 5-Min Free Tunnel &rarr;</span>
                 </button>
               </div>
             </div>
@@ -771,7 +848,7 @@
 
         <!-- ACTIVE LIVE SESSION CARD (Revealed when session is running) -->
         <div class="card active-session-card" id="activeSessionCard" style="display: none;">
-          
+
           <!-- Live Countdown Banner -->
           <div class="session-timer-bar">
             <div class="timer-left">
@@ -791,38 +868,51 @@
             </div>
 
             <div class="timer-btn-group">
-              <button class="btn-add-time" id="btnAdd5Min" title="Extend 5 min (+₹5)">+5 Min (₹5)</button>
-              <button class="btn-add-time" id="btnAdd15Min" title="Extend 15 min (+₹10)">+15 Min (₹10)</button>
+              <button class="btn-add-time" id="btnAdd5Min" title="Extend 5 min (Free)">+5 Min (Free)</button>
+              <button class="btn-add-time" id="btnAdd15Min" title="Extend 15 min (Free)">+15 Min (Free)</button>
               <button class="btn-revoke" id="btnRevokeAccess">Revoke Access</button>
             </div>
           </div>
 
           <!-- Session Content: QR on left, Direct Link on right -->
           <div class="session-grid">
-            
+
             <!-- Left: Mobile Phone QR Code -->
             <div class="session-col qr-col">
               <div class="col-pill">Mobile Phones & Tablets</div>
               <h3 class="col-heading font-savage">Scan from Mobile Camera</h3>
-              <p class="col-info">Works on <strong>Cellular 4G/5G, Mobile Data, or Any Wi-Fi</strong>. Zero local router connection required.</p>
+              <p class="col-info">Works on <strong>Cellular 4G/5G, Mobile Data, or Any Wi-Fi</strong>. Zero local router
+                connection required.</p>
 
               <div class="qr-canvas-box">
                 <div class="qr-target" id="liveQrTarget">
                   <div class="qr-spinner">Generating secure QR...</div>
                 </div>
                 <div class="qr-meta">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <rect x="3" y="11" width="18" height="11" rx="2" />
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                  </svg>
                   <span>Encrypted Public Endpoint • Zero 403 Walls</span>
                 </div>
               </div>
 
               <div class="qr-tools">
                 <button class="btn-tool" id="btnSaveQrPng">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                  </svg>
                   Download PNG
                 </button>
                 <button class="btn-tool" id="btnFullscreenModal">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="15 3 21 3 21 9"></polyline>
+                    <polyline points="9 21 3 21 3 15"></polyline>
+                    <line x1="21" y1="3" x2="14" y2="10"></line>
+                    <line x1="3" y1="21" x2="10" y2="14"></line>
+                  </svg>
                   Full Screen
                 </button>
               </div>
@@ -837,18 +927,31 @@
               <div class="public-url-card">
                 <div class="public-url-str" id="publicUrlStr">http://...</div>
                 <button class="btn-copy-link" id="btnCopyPublicUrl">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
                   <span id="copyBtnLabel">Copy Link</span>
                 </button>
               </div>
 
               <div class="share-btn-row">
                 <a href="#" target="_blank" class="btn-open-ext" id="btnOpenExternal">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                    <polyline points="15 3 21 3 21 9"></polyline>
+                    <line x1="10" y1="14" x2="21" y2="3"></line>
+                  </svg>
                   Open in Browser
                 </a>
                 <button class="btn-open-ext" id="btnNativeShare">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="18" cy="5" r="3"></circle>
+                    <circle cx="6" cy="12" r="3"></circle>
+                    <circle cx="18" cy="19" r="3"></circle>
+                    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                    <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                  </svg>
                   Share / AirDrop
                 </button>
               </div>
@@ -862,7 +965,11 @@
                       <span class="tab-dot live"></span> Web Relay (No Terminal)
                     </button>
                     <button class="bridge-tab-btn" id="tabModeTerminal" type="button">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2">
+                        <polyline points="4 17 10 11 4 5" />
+                        <line x1="12" y1="19" x2="20" y2="19" />
+                      </svg>
                       Terminal CLI
                     </button>
                   </div>
@@ -878,8 +985,13 @@
                     <span class="traffic-counter-pill" id="relayTrafficCounter">0 requests</span>
                   </div>
                   <p class="relay-explainer-note">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-                    Keep this tab open. Anyone opening your link or scanning the QR code connects directly to your localhost through this browser tab.
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="10" />
+                      <line x1="12" y1="16" x2="12" y2="12" />
+                      <line x1="12" y1="8" x2="12.01" y2="8" />
+                    </svg>
+                    Keep this tab open. Anyone opening your link or scanning the QR code connects directly to your
+                    localhost through this browser tab.
                   </p>
                 </div>
 
@@ -909,12 +1021,19 @@
               <!-- Guarantees -->
               <div class="guarantee-box">
                 <div class="guarantee-item">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                  <span><strong>Zero Interstitial Walls:</strong> Direct stream to localhost with immediate response.</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  </svg>
+                  <span><strong>Zero Interstitial Walls:</strong> Direct stream to localhost with immediate
+                    response.</span>
                 </div>
                 <div class="guarantee-item">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                  <span><strong>Auto-Revocation:</strong> Tunnel completely closes when timer runs out. Max 3 hours.</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="12 6 12 12 16 14" />
+                  </svg>
+                  <span><strong>Auto-Revocation:</strong> Tunnel completely closes when timer runs out. Max 3
+                    hours.</span>
                 </div>
               </div>
 
@@ -928,7 +1047,10 @@
         <div class="card expired-session-card" id="expiredSessionCard" style="display: none;">
           <div class="expired-inner">
             <div class="expired-icon-box">
-              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="2">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
             </div>
             <h3 class="font-savage">Session Completed</h3>
             <p>Your time-limited tunnel has expired and public access was automatically closed.</p>
@@ -945,63 +1067,60 @@
   <section class="pricing-section" id="pricing">
     <div class="section-container">
       <div class="section-header">
-        <span class="section-tag">TRANSPARENT PRICING</span>
-        <h2 class="font-playfair font-savage">Pay only for the testing time you need</h2>
-        <p>No monthly lock-ins. Every new account gets 10 free trial passes, followed by micro-passes in Indian Rupees (₹).</p>
+        <span class="section-tag">100% FREE &amp; OPEN FOR DEVELOPERS</span>
+        <h2 class="font-playfair font-savage">Everything you need, completely free</h2>
+        <p>No subscriptions, no micro-fees, and no credit card required. Launch instant localhost tunnels from your browser, Desktop App, or <code>npx tunnelsnap</code> CLI.</p>
       </div>
 
       <div class="pricing-cards-grid">
-        
-        <!-- Card 1: Free Trial -->
+
+        <!-- Card 1: Web & Extension -->
         <div class="pricing-card">
-          <div class="card-tier font-playfair">Developer Free Trial</div>
-          <div class="card-cost font-playfair">₹0</div>
-          <div class="card-billing">10 Free Passes on Signup</div>
-          <p class="card-pitch">Ideal for quick visual checks, UI verification, and mobile smoke testing.</p>
+          <div class="card-tier font-playfair">Web &amp; Browser Relay</div>
+          <div class="card-cost font-playfair">Free</div>
+          <div class="card-billing">Unlimited sessions &bull; Up to 3h each</div>
+          <p class="card-pitch">Launch tunnels directly from the browser with instant QR codes and zero-config sharing.</p>
           <ul class="tier-features">
-            <li>✓ 10 Free Passes of 5 minutes each</li>
-            <li>✓ Works over any 4G/5G or remote Wi-Fi</li>
-            <li>✓ Dynamic QR code generator</li>
-            <li>✓ Zero credit card required</li>
-            <li>✓ Direct connection, zero 403 walls</li>
+            <li>&#10003; All durations (5m, 15m, 30m, 1h, 2h, 3h)</li>
+            <li>&#10003; Works over any 4G/5G or remote Wi-Fi</li>
+            <li>&#10003; Dynamic QR code generator</li>
+            <li>&#10003; Zero credit card required</li>
+            <li>&#10003; Auto-revoking timer protection</li>
           </ul>
-          <button class="tier-cta-btn secondary" id="btnPricingFreeCta">Get 10 Free Passes</button>
+          <a href="#console" class="tier-cta-btn secondary">Open Web Console</a>
         </div>
 
-        <!-- Card 2: Micro-Pass (Featured) -->
+        <!-- Card 2: Desktop App (Featured) -->
         <div class="pricing-card featured">
-          <div class="featured-badge">MOST POPULAR</div>
-          <div class="card-tier font-playfair">Micro-Pass (Per Session)</div>
-          <div class="card-cost font-playfair">₹5 - ₹110</div>
-          <div class="card-billing">Pay-as-you-go per test session</div>
-          <p class="card-pitch">Flexible testing duration for when you need more time to test flows or demo to clients.</p>
+          <div class="featured-badge">RECOMMENDED</div>
+          <div class="card-tier font-playfair">TunnelSnap Desktop App</div>
+          <div class="card-cost font-playfair">Free</div>
+          <div class="card-billing">Mac &amp; Windows &bull; Zero Terminal</div>
+          <p class="card-pitch">Native desktop app with built-in CORS-free relay for Next.js, Vite, Flask, and any local port.</p>
           <ul class="tier-features">
-            <li>✓ <strong>5 Min:</strong> ₹5 (after free passes)</li>
-            <li>✓ <strong>15 Min:</strong> ₹10</li>
-            <li>✓ <strong>30 Min:</strong> ₹25</li>
-            <li>✓ <strong>1 Hour:</strong> ₹45</li>
-            <li>✓ <strong>2 Hours:</strong> ₹80</li>
-            <li>✓ <strong>3 Hours (Max):</strong> ₹110</li>
-            <li>✓ Instant UPI QR code payment</li>
-            <li>✓ Extend time on the fly</li>
+            <li>&#10003; <strong>Zero Terminal:</strong> Type port &rarr; Click Launch</li>
+            <li>&#10003; Works with Next.js, Vite, React, Flask</li>
+            <li>&#10003; Built-in Google &amp; Email login</li>
+            <li>&#10003; Up to 3-hour auto-expiring sessions</li>
+            <li>&#10003; Extend time on the fly for free</li>
           </ul>
-          <a href="#console" class="tier-cta-btn primary">Choose Duration in Console</a>
+          <a href="#console" class="tier-cta-btn primary">Launch in Console</a>
         </div>
 
-        <!-- Card 3: Team Pass -->
+        <!-- Card 3: CLI -->
         <div class="pricing-card">
-          <div class="card-tier font-playfair">Dev Team Pass</div>
-          <div class="card-cost font-playfair">₹299</div>
-          <div class="card-billing">Monthly unlimited pass</div>
-          <p class="card-pitch">For active development teams conducting frequent QA, mobile testing, and reviews.</p>
+          <div class="card-tier font-playfair">NPX Terminal CLI</div>
+          <div class="card-cost font-playfair">Free</div>
+          <div class="card-billing">Run <code>npx tunnelsnap 3000</code></div>
+          <p class="card-pitch">For terminal-first developers who want a live public URL and QR code right inside their shell.</p>
           <ul class="tier-features">
-            <li>✓ Unlimited 3-hour sessions</li>
-            <li>✓ Priority tunnel edge routing</li>
-            <li>✓ Multi-port simultaneous tunnels</li>
-            <li>✓ Custom branded subdomains</li>
-            <li>✓ Webhook inspector & replay</li>
+            <li>&#10003; Zero global install required</li>
+            <li>&#10003; Instant terminal ASCII QR code</li>
+            <li>&#10003; Works behind corporate/college NAT</li>
+            <li>&#10003; Full binary, CSS &amp; Next.js asset support</li>
+            <li>&#10003; Mac, Windows &amp; Linux compatible</li>
           </ul>
-          <button class="tier-cta-btn secondary" id="btnContactTeam">Upgrade to Dev Team</button>
+          <a href="#console" class="tier-cta-btn secondary">Try Terminal CLI</a>
         </div>
 
       </div>
@@ -1014,32 +1133,46 @@
       <div class="section-header">
         <span class="section-tag">BUILT FOR DEVELOPERS</span>
         <h2 class="font-savage">Why test with TunnelSnap?</h2>
-        <p>Traditional tunnels are slow, require complex CLI installs, or throw annoying 403 splash screens. TunnelSnap makes localhost testing effortless.</p>
+        <p>Traditional tunnels are slow, require complex CLI installs, or throw annoying 403 splash screens. TunnelSnap
+          makes localhost testing effortless.</p>
       </div>
 
       <div class="features-grid">
         <div class="feature-card">
           <div class="feature-icon-box">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="2" y1="12" x2="22" y2="12" />
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+            </svg>
           </div>
           <h3 class="font-savage">Global Any-Network Access</h3>
-          <p>Scan from any phone on cellular 4G/5G or access from any remote computer across the world without touching router firewall or port-forwarding.</p>
+          <p>Scan from any phone on cellular 4G/5G or access from any remote computer across the world without touching
+            router firewall or port-forwarding.</p>
         </div>
 
         <div class="feature-card">
           <div class="feature-icon-box">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="5" y="2" width="14" height="20" rx="2" />
+              <line x1="12" y1="18" x2="12.01" y2="18" />
+            </svg>
           </div>
           <h3 class="font-savage">Instant QR Code Testing</h3>
-          <p>No more typing long random URLs on phone keyboards. Just point your iPhone or Android camera at the screen and test your responsive mobile design in 2 seconds.</p>
+          <p>No more typing long random URLs on phone keyboards. Just point your iPhone or Android camera at the screen
+            and test your responsive mobile design in 2 seconds.</p>
         </div>
 
         <div class="feature-card">
           <div class="feature-icon-box">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
           </div>
           <h3 class="font-savage">Time-Limited Auto-Revocation</h3>
-          <p>Never leave your development server exposed to the internet. Sessions automatically terminate when your timer finishes, with a strict max cap of 3 hours.</p>
+          <p>Never leave your development server exposed to the internet. Sessions automatically terminate when your
+            timer finishes, with a strict max cap of 3 hours.</p>
         </div>
       </div>
     </div>
@@ -1049,10 +1182,13 @@
   <div class="modal-backdrop" id="paymentModal">
     <div class="payment-modal-card">
       <button class="modal-close-btn" id="btnClosePaymentModal">&times;</button>
-      
+
       <div class="payment-header">
         <div class="payment-icon">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="1" y="4" width="22" height="16" rx="2" ry="2" />
+            <line x1="1" y1="10" x2="23" y2="10" />
+          </svg>
         </div>
         <h3 class="font-savage">Unlock <span id="payPlanName">15-Min Session</span></h3>
         <p class="payment-sub">Instant Razorpay UPI, Cards & NetBanking Checkout</p>
@@ -1091,7 +1227,10 @@
       </button>
 
       <div class="pay-safe-note">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <rect x="3" y="11" width="18" height="11" rx="2" />
+          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+        </svg>
         256-bit Encrypted Checkout • Powered by Razorpay
       </div>
     </div>
@@ -1101,24 +1240,25 @@
   <div class="modal-backdrop" id="authModal">
     <div class="auth-modal-card">
       <button class="modal-close-btn" id="btnCloseAuthModal" type="button">&times;</button>
-      
+
       <div class="auth-logo-center">
         <div class="auth-mascot-ring">
           <!-- Pose 3: Friendly Welcoming SnapFox -->
-          <svg viewBox="0 0 80 80" width="56" height="56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="SnapFox Welcome">
-            <circle cx="40" cy="40" r="38" fill="#fff1f2"/>
-            <polygon points="18,36 14,12 31,26" fill="#be123c"/>
-            <polygon points="20,33 17,17 28,26" fill="#fda4af"/>
-            <polygon points="62,36 66,12 49,26" fill="#be123c"/>
-            <polygon points="60,33 63,17 52,26" fill="#fda4af"/>
-            <polygon points="16,36 40,21 64,36 57,59 40,66 23,59" fill="#e11d48"/>
-            <polygon points="16,36 29,48 40,66 23,59" fill="#ffffff"/>
-            <polygon points="64,36 51,48 40,66 57,59" fill="#ffffff"/>
-            <polygon points="37,56 43,56 40,60" fill="#0f172a"/>
-            <circle cx="30" cy="41" r="4" fill="#0f172a"/>
-            <circle cx="50" cy="41" r="4" fill="#0f172a"/>
-            <circle cx="30.8" cy="40.2" r="1.8" fill="#38bdf8"/>
-            <circle cx="50.8" cy="40.2" r="1.8" fill="#38bdf8"/>
+          <svg viewBox="0 0 80 80" width="56" height="56" fill="none" xmlns="http://www.w3.org/2000/svg"
+            aria-label="SnapFox Welcome">
+            <circle cx="40" cy="40" r="38" fill="#fff1f2" />
+            <polygon points="18,36 14,12 31,26" fill="#be123c" />
+            <polygon points="20,33 17,17 28,26" fill="#fda4af" />
+            <polygon points="62,36 66,12 49,26" fill="#be123c" />
+            <polygon points="60,33 63,17 52,26" fill="#fda4af" />
+            <polygon points="16,36 40,21 64,36 57,59 40,66 23,59" fill="#e11d48" />
+            <polygon points="16,36 29,48 40,66 23,59" fill="#ffffff" />
+            <polygon points="64,36 51,48 40,66 57,59" fill="#ffffff" />
+            <polygon points="37,56 43,56 40,60" fill="#0f172a" />
+            <circle cx="30" cy="41" r="4" fill="#0f172a" />
+            <circle cx="50" cy="41" r="4" fill="#0f172a" />
+            <circle cx="30.8" cy="40.2" r="1.8" fill="#38bdf8" />
+            <circle cx="50.8" cy="40.2" r="1.8" fill="#38bdf8" />
           </svg>
         </div>
       </div>
@@ -1136,7 +1276,7 @@
       </div>
 
       <form id="authForm" class="auth-form" onsubmit="event.preventDefault();">
-        
+
         <!-- Signup Row 1: Full Name & Mobile Number (2-Column) -->
         <div class="auth-row-2col" id="authRow1" style="display: none;">
           <div class="auth-field" id="authNameField">
@@ -1196,14 +1336,100 @@
         </div>
 
         <button type="button" class="auth-google-btn" id="btnGoogleLogin">
-          <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.8-2.4 3.65v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.14z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.26v3.15C3.25 21.36 7.33 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.26C.46 8.16 0 9.94 0 12s.46 3.84 1.26 5.42l4.02-3.15z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.25 2.64 1.26 6.58l4.02 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24">
+            <path fill="#4285F4"
+              d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.8-2.4 3.65v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.14z" />
+            <path fill="#34A853"
+              d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.26v3.15C3.25 21.36 7.33 24 12 24z" />
+            <path fill="#FBBC05"
+              d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.26C.46 8.16 0 9.94 0 12s.46 3.84 1.26 5.42l4.02-3.15z" />
+            <path fill="#EA4335"
+              d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.25 2.64 1.26 6.58l4.02 3.15c.95-2.83 3.6-4.98 6.72-4.98z" />
+          </svg>
           <span id="btnGoogleText">Continue with Google</span>
         </button>
 
         <p class="auth-switch-note" id="authSwitchNote">
-          <span id="authSwitchPrompt">Don't have an account?</span> 
+          <span id="authSwitchPrompt">Don't have an account?</span>
           <a href="#" id="linkSwitchMode">Create one for free (10 Passes)</a>
         </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Profile Settings / Complete Google Profile Modal -->
+  <div class="modal-backdrop" id="profileModal">
+    <div class="auth-modal-card">
+      <button class="modal-close-btn" id="btnCloseProfileModal" type="button">&times;</button>
+
+      <div class="auth-logo-center">
+        <div class="auth-mascot-ring">
+          <svg viewBox="0 0 80 80" width="56" height="56" fill="none" xmlns="http://www.w3.org/2000/svg"
+            aria-label="SnapFox Profile">
+            <circle cx="40" cy="40" r="38" fill="#fff1f2" />
+            <polygon points="18,36 14,12 31,26" fill="#be123c" />
+            <polygon points="20,33 17,17 28,26" fill="#fda4af" />
+            <polygon points="62,36 66,12 49,26" fill="#be123c" />
+            <polygon points="60,33 63,17 52,26" fill="#fda4af" />
+            <polygon points="16,36 40,21 64,36 57,59 40,66 23,59" fill="#e11d48" />
+            <polygon points="16,36 29,48 40,66 23,59" fill="#ffffff" />
+            <polygon points="64,36 51,48 40,66 57,59" fill="#ffffff" />
+            <polygon points="37,56 43,56 40,60" fill="#0f172a" />
+            <circle cx="30" cy="41" r="4" fill="#0f172a" />
+            <circle cx="50" cy="41" r="4" fill="#0f172a" />
+            <circle cx="30.8" cy="40.2" r="1.8" fill="#38bdf8" />
+            <circle cx="50.8" cy="40.2" r="1.8" fill="#38bdf8" />
+          </svg>
+        </div>
+      </div>
+
+      <h2 class="font-playfair font-savage" id="profileModalTitle">Profile Settings</h2>
+      <p class="auth-sub" id="profileModalSubtitle">Manage your TunnelSnap account details and developer role.</p>
+
+      <div class="auth-error-alert" id="profileErrorAlert" style="display: none;"></div>
+
+      <form id="profileForm" class="auth-form" onsubmit="event.preventDefault();">
+        <div class="auth-field">
+          <label>Account Email</label>
+          <input type="email" id="profileEmail" readonly
+            style="background: #f8fafc; color: #64748b; cursor: not-allowed;">
+        </div>
+
+        <div class="auth-row-2col">
+          <div class="auth-field">
+            <label>Full Name <span class="req-star">*</span></label>
+            <input type="text" id="profileName" placeholder="Your full name" required>
+          </div>
+
+          <div class="auth-field">
+            <label>Mobile Number <span class="req-star">*</span></label>
+            <div class="phone-input-group">
+              <span class="country-prefix">+91</span>
+              <input type="tel" id="profilePhone" placeholder="98765 43210" maxlength="12" required>
+            </div>
+          </div>
+        </div>
+
+        <div class="auth-row-2col">
+          <div class="auth-field">
+            <label>Primary Role</label>
+            <select id="profileRole">
+              <option value="Frontend Developer">Frontend Developer</option>
+              <option value="Fullstack Engineer">Fullstack Engineer</option>
+              <option value="Mobile QA & Testing">Mobile QA & Testing</option>
+              <option value="Freelancer / Agency">Freelancer / Agency</option>
+              <option value="Tech Lead / Founder">Tech Lead / Founder</option>
+            </select>
+          </div>
+
+          <div class="auth-field">
+            <label>Active Free Passes</label>
+            <input type="text" id="profilePasses" readonly
+              style="background: #ecfdf5; border-color: #a7f3d0; color: #047857; font-weight: 700; cursor: default;">
+          </div>
+        </div>
+
+        <button type="submit" class="auth-submit-btn" id="btnSaveProfile">Save Profile &amp; Continue &rarr;</button>
       </form>
     </div>
   </div>
@@ -1214,7 +1440,7 @@
       <div class="confirm-icon-box" id="confirmIcon" style="display: none;"></div>
       <h3 class="font-playfair font-savage" id="confirmTitle">Confirm Action</h3>
       <p class="confirm-desc" id="confirmDesc">Are you sure you want to proceed?</p>
-      
+
       <div class="confirm-btn-row">
         <button class="confirm-btn-cancel" id="btnConfirmCancel" type="button">Cancel</button>
         <button class="confirm-btn-action" id="btnConfirmAction" type="button">Confirm</button>
@@ -1244,11 +1470,12 @@
   <div class="modal-backdrop" id="legalModal">
     <div class="legal-modal-card">
       <button class="modal-close-btn" id="btnCloseLegalModal" type="button">&times;</button>
-      
+
       <div class="legal-modal-header">
         <div class="legal-badge">PIXORVA COMPLIANCE & LEGAL</div>
         <h2 class="legal-title font-playfair" id="legalModalTitle">Terms & Conditions</h2>
-        <p class="legal-subtitle">Effective Date: September 2026 • Official policies for TunnelSnap, a product of Pixorva</p>
+        <p class="legal-subtitle">Effective Date: September 2026 • Official policies for TunnelSnap, a product of
+          Pixorva</p>
       </div>
 
       <!-- Legal Navigation Tabs -->
@@ -1261,74 +1488,108 @@
 
       <!-- Legal Content Body -->
       <div class="legal-body-content" id="legalContentArea">
-        
+
         <!-- SECTION 1: TERMS & CONDITIONS -->
         <div class="legal-section-view active" id="viewLegalTerms">
           <h3 class="font-playfair">1. Acceptance of Terms</h3>
-          <p>By accessing or using TunnelSnap (<strong>tunnelsnap.pixorva.com</strong>), you agree to be bound by these Terms and Conditions. TunnelSnap is a developer utility operated as a proprietary product of <strong>Pixorva</strong> ("Company", "we", "us", or "our"). If you do not agree to all terms, you may not access or use the service.</p>
+          <p>By accessing or using TunnelSnap (<strong>tunnelsnap.pixorva.com</strong>), you agree to be bound by these
+            Terms and Conditions. TunnelSnap is a developer utility operated as a proprietary product of
+            <strong>Pixorva</strong> ("Company", "we", "us", or "our"). If you do not agree to all terms, you may not
+            access or use the service.
+          </p>
 
           <h3 class="font-playfair">2. Description of Service</h3>
-          <p>TunnelSnap provides automated, encrypted, time-limited reverse proxy tunneling allowing software engineers and QA teams to expose locally running development applications (such as localhost servers on ports 3000, 5173, 8080, etc.) to the public internet for remote mobile smoke testing, responsiveness verification, and client previews.</p>
+          <p>TunnelSnap provides automated, encrypted, time-limited reverse proxy tunneling allowing software engineers
+            and QA teams to expose locally running development applications (such as localhost servers on ports 3000,
+            5173, 8080, etc.) to the public internet for remote mobile smoke testing, responsiveness verification, and
+            client previews.</p>
 
           <h3 class="font-playfair">3. Micro-Passes & Billing</h3>
           <p>TunnelSnap operates on an on-demand micro-pass business model:</p>
           <ul>
-            <li>Every newly registered developer account receives 10 promotional Free Trial Passes of 5 minutes each.</li>
-            <li>Paid testing sessions are billed as prepaid micro-passes in Indian Rupees (₹) via the Razorpay payment gateway (e.g., 5-min: ₹5, 15-min: ₹10, 30-min: ₹25, 1-hour: ₹45, 2-hours: ₹80, up to a strict maximum session cap of 3 hours: ₹110).</li>
-            <li>All transactions are final upon successful tunnel instantiation. Payments are processed securely under the registered business entity <strong>Pixorva</strong>.</li>
+            <li>Every newly registered developer account receives 10 promotional Free Trial Passes of 5 minutes each.
+            </li>
+            <li>Paid testing sessions are billed as prepaid micro-passes in Indian Rupees (₹) via the Razorpay payment
+              gateway (e.g., 5-min: ₹5, 15-min: ₹10, 30-min: ₹25, 1-hour: ₹45, 2-hours: ₹80, up to a strict maximum
+              session cap of 3 hours: ₹110).</li>
+            <li>All transactions are final upon successful tunnel instantiation. Payments are processed securely under
+              the registered business entity <strong>Pixorva</strong>.</li>
           </ul>
 
           <h3 class="font-playfair">4. Prohibited Uses & Acceptable Use Policy</h3>
-          <p>TunnelSnap is strictly designated for legitimate software development, QA testing, and software demonstrations. Users may not use TunnelSnap to:</p>
+          <p>TunnelSnap is strictly designated for legitimate software development, QA testing, and software
+            demonstrations. Users may not use TunnelSnap to:</p>
           <ul>
             <li>Host phishing pages, credential harvesters, or deceptive login interfaces.</li>
             <li>Distribute malware, trojans, ransomware, or malicious executables.</li>
             <li>Facilitate unauthorized intrusion, DDoS relays, or network scans.</li>
             <li>Distribute illegal, infringing, or harmful media.</li>
           </ul>
-          <p>Any violation will result in instantaneous session termination, IP ban, and permanent revocation of account credentials without refund.</p>
+          <p>Any violation will result in instantaneous session termination, IP ban, and permanent revocation of account
+            credentials without refund.</p>
 
           <h3 class="font-playfair">5. Automated Expiration & Security Safeguards</h3>
-          <p>All active tunnels are architected with strict, server-enforced countdown timers. When a session's purchased minutes expire, all public routing interfaces are immediately torn down, ensuring no local development environment is left inadvertently exposed to the public internet.</p>
+          <p>All active tunnels are architected with strict, server-enforced countdown timers. When a session's
+            purchased minutes expire, all public routing interfaces are immediately torn down, ensuring no local
+            development environment is left inadvertently exposed to the public internet.</p>
 
           <h3 class="font-playfair">6. Limitation of Liability</h3>
-          <p>TunnelSnap and Pixorva provide this service on an "as is" and "as available" basis for staging and testing purposes. We make no warranty that tunnel routing will be uninterrupted or error-free, and shall not be liable for any indirect, incidental, or consequential damages.</p>
+          <p>TunnelSnap and Pixorva provide this service on an "as is" and "as available" basis for staging and testing
+            purposes. We make no warranty that tunnel routing will be uninterrupted or error-free, and shall not be
+            liable for any indirect, incidental, or consequential damages.</p>
 
           <h3 class="font-playfair">7. Governing Law</h3>
-          <p>These terms shall be governed by and construed in accordance with the laws of India, subject to the exclusive jurisdiction of the competent courts.</p>
+          <p>These terms shall be governed by and construed in accordance with the laws of India, subject to the
+            exclusive jurisdiction of the competent courts.</p>
         </div>
 
         <!-- SECTION 2: PRIVACY POLICY -->
         <div class="legal-section-view" id="viewLegalPrivacy">
           <h3 class="font-playfair">1. Data Controller Information</h3>
-          <p>This Privacy Policy outlines how <strong>Pixorva</strong> collects, handles, and protects information gathered through <strong>TunnelSnap</strong> (tunnelsnap.pixorva.com). We are committed to transparency, minimal data collection, and developer privacy.</p>
+          <p>This Privacy Policy outlines how <strong>Pixorva</strong> collects, handles, and protects information
+            gathered through <strong>TunnelSnap</strong> (tunnelsnap.pixorva.com). We are committed to transparency,
+            minimal data collection, and developer privacy.</p>
 
           <h3 class="font-playfair">2. Information We Collect</h3>
           <ul>
-            <li><strong>Account Details:</strong> Email address, user name, and optional phone number provided during account creation for account authentication and transaction receipts.</li>
-            <li><strong>Session Metadata:</strong> Target port number (e.g., 3000), session start time, allocated duration (minutes), and generated tunnel domain/URL.</li>
-            <li><strong>Access Diagnostic Logs:</strong> Device connection timestamps, remote request IP addresses, and HTTP status codes for real-time traffic monitoring on your developer dashboard.</li>
+            <li><strong>Account Details:</strong> Email address, user name, and optional phone number provided during
+              account creation for account authentication and transaction receipts.</li>
+            <li><strong>Session Metadata:</strong> Target port number (e.g., 3000), session start time, allocated
+              duration (minutes), and generated tunnel domain/URL.</li>
+            <li><strong>Access Diagnostic Logs:</strong> Device connection timestamps, remote request IP addresses, and
+              HTTP status codes for real-time traffic monitoring on your developer dashboard.</li>
           </ul>
 
           <h3 class="font-playfair">3. Zero Packet Inspection & Zero Payload Storage</h3>
-          <p>TunnelSnap acts as a blind, encrypted TCP and HTTP relay between your localhost machine and remote testing devices. <strong>We do not inspect, log, intercept, or store the body payloads, headers, cookies, API tokens, or data transmitted through your tunnel.</strong> Once packets reach their destination, they are never retained on our servers.</p>
+          <p>TunnelSnap acts as a blind, encrypted TCP and HTTP relay between your localhost machine and remote testing
+            devices. <strong>We do not inspect, log, intercept, or store the body payloads, headers, cookies, API
+              tokens, or data transmitted through your tunnel.</strong> Once packets reach their destination, they are
+            never retained on our servers.</p>
 
           <h3 class="font-playfair">4. Payment Processing via Razorpay</h3>
-          <p>All monetary payments are handled directly by our certified payment gateway partner, <strong>Razorpay Software Private Limited</strong>. Pixorva and TunnelSnap do not store, view, or process your credit/debit card numbers, CVVs, or UPI PINs. Razorpay complies with PCI-DSS Level 1 security standards.</p>
+          <p>All monetary payments are handled directly by our certified payment gateway partner, <strong>Razorpay
+              Software Private Limited</strong>. Pixorva and TunnelSnap do not store, view, or process your credit/debit
+            card numbers, CVVs, or UPI PINs. Razorpay complies with PCI-DSS Level 1 security standards.</p>
 
           <h3 class="font-playfair">5. Data Retention & Deletion</h3>
-          <p>Session diagnostic logs are stored purely in transient memory for up to 60 events and are wiped upon session expiration. You may request complete account deletion at any time by contacting <strong>support@pixorva.com</strong>.</p>
+          <p>Session diagnostic logs are stored purely in transient memory for up to 60 events and are wiped upon
+            session expiration. You may request complete account deletion at any time by contacting
+            <strong>support@pixorva.com</strong>.
+          </p>
         </div>
 
         <!-- SECTION 3: REFUND POLICY -->
         <div class="legal-section-view" id="viewLegalRefund">
           <h3 class="font-playfair">1. Digital Nature of Micro-Passes</h3>
-          <p>TunnelSnap provides immediate digital provisioning of edge tunneling bandwidth upon successful payment. Micro-passes (₹5 to ₹110) are consumed in real-time as your session timer progresses.</p>
+          <p>TunnelSnap provides immediate digital provisioning of edge tunneling bandwidth upon successful payment.
+            Micro-passes (₹5 to ₹110) are consumed in real-time as your session timer progresses.</p>
 
           <h3 class="font-playfair">2. Refund Eligibility & Service Guarantee</h3>
-          <p>We want every developer to have a flawless testing experience. You are entitled to a full refund or equivalent credit passes if:</p>
+          <p>We want every developer to have a flawless testing experience. You are entitled to a full refund or
+            equivalent credit passes if:</p>
           <ul>
-            <li>A payment was charged, but the tunnel failed to establish due to an infrastructure outage on our servers.</li>
+            <li>A payment was charged, but the tunnel failed to establish due to an infrastructure outage on our
+              servers.</li>
             <li>Duplicate charges occurred during checkout due to a network glitch.</li>
             <li>The tunnel relay experienced sustained server-side downtime during your paid session.</li>
           </ul>
@@ -1340,13 +1601,15 @@
             <li>Razorpay Payment ID (e.g., <code>pay_...</code>)</li>
             <li>Date and time of the transaction</li>
           </ul>
-          <p>Approved refunds are processed back to the original payment source (UPI, Card, or NetBanking) within 5–7 business days per banking regulations.</p>
+          <p>Approved refunds are processed back to the original payment source (UPI, Card, or NetBanking) within 5–7
+            business days per banking regulations.</p>
         </div>
 
         <!-- SECTION 4: CONTACT & GRIEVANCE -->
         <div class="legal-section-view" id="viewLegalContact">
           <h3 class="font-playfair">Contact Pixorva & Grievance Officer</h3>
-          <p>For technical support, billing inquiries, enterprise passes, or compliance matters regarding TunnelSnap, reach out through any of the following channels:</p>
+          <p>For technical support, billing inquiries, enterprise passes, or compliance matters regarding TunnelSnap,
+            reach out through any of the following channels:</p>
 
           <div class="contact-details-box">
             <div class="contact-item">
@@ -1359,7 +1622,8 @@
             </div>
             <div class="contact-item">
               <span class="contact-label">Official Website:</span>
-              <span class="contact-value"><a href="https://pixorva.com" target="_blank" rel="noopener">https://pixorva.com</a></span>
+              <span class="contact-value"><a href="https://pixorva.com" target="_blank"
+                  rel="noopener">https://pixorva.com</a></span>
             </div>
             <div class="contact-item">
               <span class="contact-label">Support Email:</span>
@@ -1389,25 +1653,26 @@
     <div class="cta-banner-card scroll-reveal">
       <div class="cta-banner-copy">
         <h2 class="font-playfair font-savage">Where your localhost goes live.</h2>
-        <p>Launch a time-locked global tunnel in one click, scan the QR on any phone, and test over 4G/5G without touching router settings.</p>
+        <p>Launch a time-locked global tunnel in one click, scan the QR on any phone, and test over 4G/5G without
+          touching router settings.</p>
         <a href="#console" class="cta-banner-btn">Get TunnelSnap Today &rarr;</a>
       </div>
       <div class="cta-banner-visual">
         <div class="cta-mascot-card">
           <svg viewBox="0 0 80 80" width="54" height="54" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="40" cy="40" r="36" fill="#fff1f2"/>
-            <polygon points="18,36 14,12 31,26" fill="#be123c"/>
-            <polygon points="20,33 17,17 28,26" fill="#fda4af"/>
-            <polygon points="62,36 66,12 49,26" fill="#be123c"/>
-            <polygon points="60,33 63,17 52,26" fill="#fda4af"/>
-            <polygon points="16,36 40,21 64,36 57,59 40,66 23,59" fill="#e11d48"/>
-            <polygon points="16,36 29,48 40,66 23,59" fill="#ffffff"/>
-            <polygon points="64,36 51,48 40,66 57,59" fill="#ffffff"/>
-            <polygon points="37,56 43,56 40,60" fill="#0f172a"/>
-            <circle cx="30" cy="41" r="4" fill="#0f172a"/>
-            <circle cx="50" cy="41" r="4" fill="#0f172a"/>
-            <circle cx="30.8" cy="40.2" r="1.8" fill="#38bdf8"/>
-            <circle cx="50.8" cy="40.2" r="1.8" fill="#38bdf8"/>
+            <circle cx="40" cy="40" r="36" fill="#fff1f2" />
+            <polygon points="18,36 14,12 31,26" fill="#be123c" />
+            <polygon points="20,33 17,17 28,26" fill="#fda4af" />
+            <polygon points="62,36 66,12 49,26" fill="#be123c" />
+            <polygon points="60,33 63,17 52,26" fill="#fda4af" />
+            <polygon points="16,36 40,21 64,36 57,59 40,66 23,59" fill="#e11d48" />
+            <polygon points="16,36 29,48 40,66 23,59" fill="#ffffff" />
+            <polygon points="64,36 51,48 40,66 57,59" fill="#ffffff" />
+            <polygon points="37,56 43,56 40,60" fill="#0f172a" />
+            <circle cx="30" cy="41" r="4" fill="#0f172a" />
+            <circle cx="50" cy="41" r="4" fill="#0f172a" />
+            <circle cx="30.8" cy="40.2" r="1.8" fill="#38bdf8" />
+            <circle cx="50.8" cy="40.2" r="1.8" fill="#38bdf8" />
           </svg>
           <div class="cta-mascot-meta">
             <strong>10 Free Passes</strong>
@@ -1421,7 +1686,7 @@
   <!-- Footer with Pixorva Brand Equity, Policies & Direct Legal Links -->
   <footer class="app-footer">
     <div class="footer-container">
-      
+
       <!-- Column 1: Brand & Pixorva Badges -->
       <div class="footer-brand-col">
         <div class="brand-logo">
@@ -1438,10 +1703,14 @@
           <span class="pixorva-product-pill">A Product of Pixorva</span>
         </div>
 
-        <p class="footer-tag">Global access for your local applications. Micro-priced for developers with zero router firewall friction.</p>
+        <p class="footer-tag">Global access for your local applications. Micro-priced for developers with zero router
+          firewall friction.</p>
 
         <div class="gateway-secure-tag">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <rect x="3" y="11" width="18" height="11" rx="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
           <span>Secured by Razorpay • UPI, Cards & NetBanking</span>
         </div>
       </div>
@@ -1475,7 +1744,8 @@
           <li><a href="https://pixorva.com" target="_blank" rel="noopener">Pixorva Home</a></li>
           <li><a href="mailto:support@pixorva.com">support@pixorva.com</a></li>
           <li><a href="mailto:team@pixorva.com">Partner with Us</a></li>
-          <li><span class="uptime-dot-text"><span class="status-indicator-dot live"></span> Systems Operational</span></li>
+          <li><span class="uptime-dot-text"><span class="status-indicator-dot live"></span> Systems Operational</span>
+          </li>
         </ul>
       </div>
 
@@ -1583,4 +1853,5 @@
     })();
   </script>
 </body>
+
 </html>
