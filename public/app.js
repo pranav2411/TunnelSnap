@@ -1854,21 +1854,28 @@
   function highlightOsDownload() {
     const ua = navigator.userAgent || '';
     const isWin = /Windows/i.test(ua);
-    const isMac = /Macintosh|Mac OS X/i.test(ua);
-    const dlMac = document.getElementById('dlMacHero');
-    const dlWin = document.getElementById('dlWinHero');
     const btnHeroDownload = document.getElementById('btnHeroDownload');
-    if (isWin && dlWin) {
-      dlWin.classList.add('recommended');
+    const dlOtherOsLink = document.getElementById('dlOtherOsLink');
+    const macUrl = 'https://github.com/pranav2411/TunnelSnap/releases/latest/download/TunnelSnap-macOS.dmg';
+    const winUrl = 'https://github.com/pranav2411/TunnelSnap/releases/latest/download/TunnelSnap-Windows-Setup.exe';
+
+    if (isWin) {
       if (btnHeroDownload) {
         btnHeroDownload.textContent = 'Download for Windows (.exe)';
-        btnHeroDownload.href = dlWin.href;
+        btnHeroDownload.href = winUrl;
       }
-    } else if (isMac && dlMac) {
-      dlMac.classList.add('recommended');
+      if (dlOtherOsLink) {
+        dlOtherOsLink.textContent = 'macOS (.dmg)';
+        dlOtherOsLink.href = macUrl;
+      }
+    } else {
       if (btnHeroDownload) {
         btnHeroDownload.textContent = 'Download for Mac (.dmg)';
-        btnHeroDownload.href = dlMac.href;
+        btnHeroDownload.href = macUrl;
+      }
+      if (dlOtherOsLink) {
+        dlOtherOsLink.textContent = 'Windows (.exe)';
+        dlOtherOsLink.href = winUrl;
       }
     }
   }
