@@ -336,15 +336,18 @@ body {
 .os-dl-pill {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 5px;
+  min-width: 132px;
   background: #ffffff;
   border: 1px solid var(--border-light);
   color: var(--text-primary);
   text-decoration: none;
-  padding: 4px 11px;
+  padding: 6px 14px;
   border-radius: 999px;
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   font-weight: 700;
+  box-shadow: var(--shadow-sm);
   transition: all 0.15s ease;
 }
 

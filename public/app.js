@@ -1847,30 +1847,49 @@
   function highlightOsDownload() {
     const ua = navigator.userAgent || '';
     const isWin = /Windows/i.test(ua);
-    const btnHeroDownload = document.getElementById('btnHeroDownload');
-    const dlOtherOsLink = document.getElementById('dlOtherOsLink');
-    const macUrl = 'https://github.com/pranav2411/TunnelSnap/releases/latest/download/TunnelSnap-macOS.dmg';
-    const winUrl = 'https://github.com/pranav2411/TunnelSnap/releases/latest/download/TunnelSnap-Windows-Setup.exe';
-
-    if (isWin) {
-      if (btnHeroDownload) {
-        btnHeroDownload.textContent = 'Download for Windows (.exe)';
-        btnHeroDownload.href = winUrl;
-      }
-      if (dlOtherOsLink) {
-        dlOtherOsLink.textContent = 'macOS (.dmg)';
-        dlOtherOsLink.href = macUrl;
-      }
-    } else {
-      if (btnHeroDownload) {
-        btnHeroDownload.textContent = 'Download for Mac (.dmg)';
-        btnHeroDownload.href = macUrl;
-      }
-      if (dlOtherOsLink) {
-        dlOtherOsLink.textContent = 'Windows (.exe)';
-        dlOtherOsLink.href = winUrl;
-      }
+    const dlMac = document.getElementById('dlMacHero');
+    const dlWin = document.getElementById('dlWinHero');
+    if (isWin && dlWin) {
+      dlWin.classList.add('recommended');
+    } else if (dlMac) {
+      dlMac.classList.add('recommended');
     }
+
+    const installModal = document.getElementById('installGuideModal');
+    const installMac = document.getElementById('installGuideMac');
+    const installWin = document.getElementById('installGuideWin');
+    const installTitle = document.getElementById('installGuideTitle');
+    const btnCloseGuide = document.getElementById('btnCloseInstallGuide');
+    const btnDoneGuide = document.getElementById('btnInstallGuideDone');
+    const btnCopyMacFix = document.getElementById('btnCopyMacFix');
+
+    document.querySelectorAll('.js-dl-trigger').forEach((link) => {
+      link.addEventListener('click', () => {
+        const os = link.getAttribute('data-os');
+        if (installTitle) {
+          installTitle.textContent = os === 'win'
+            ? 'Downloading for Windows (.exe)'
+            : 'Downloading for Mac (.dmg)';
+        }
+        if (installMac) installMac.style.display = os === 'win' ? 'none' : 'flex';
+        if (installWin) installWin.style.display = os === 'win' ? 'flex' : 'none';
+        if (installModal) installModal.classList.add('active');
+      });
+    });
+
+    btnCopyMacFix?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText('xattr -cr /Applications/TunnelSnap.app');
+        btnCopyMacFix.textContent = 'Copied!';
+        setTimeout(() => { btnCopyMacFix.textContent = 'Copy'; }, 1500);
+      } catch (e) {}
+    });
+
+    btnCloseGuide?.addEventListener('click', () => installModal?.classList.remove('active'));
+    btnDoneGuide?.addEventListener('click', () => installModal?.classList.remove('active'));
+    installModal?.addEventListener('click', (e) => {
+      if (e.target === installModal) installModal.classList.remove('active');
+    });
   }
 
   // DOM Ready

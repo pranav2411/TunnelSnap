@@ -132,21 +132,13 @@
 
         <div class="hero-actions">
           <a href="#console" class="hero-btn-primary" id="btnHeroCta">Open Developer Console &rarr;</a>
-          <a href="https://github.com/pranav2411/TunnelSnap/releases/latest" target="_blank" rel="noopener"
-            class="hero-btn-secondary" id="btnHeroDownload">Download Desktop App (.dmg / .exe)</a>
+          <a href="#how-it-works" class="hero-btn-secondary">See How It Works</a>
         </div>
 
-        <div class="hero-download-os-row" id="heroOtherOsRow">
-          <span>Also available for:</span>
-          <a href="https://github.com/pranav2411/TunnelSnap/releases/latest/download/TunnelSnap-Windows-Setup.exe" target="_blank" rel="noopener" class="os-dl-pill" id="dlOtherOsLink">Windows (.exe)</a>
-        </div>
-        <div class="unsigned-install-note hero-compact">
-          <strong>Desktop App (Unsigned Beta):</strong>
-          <div class="unsigned-cmd-row">
-            <code>xattr -cr /Applications/TunnelSnap.app</code>
-            <button type="button" class="mini-copy-inline" onclick="navigator.clipboard.writeText('xattr -cr /Applications/TunnelSnap.app'); this.textContent='Copied!'; setTimeout(()=>this.textContent='Copy',1500);">Copy</button>
-          </div>
-          <div>Mac: Drag to Applications &amp; run command above &bull; Windows: <em>More info &rarr; Run anyway</em></div>
+        <div class="hero-download-os-row">
+          <span>Available for:</span>
+          <a href="https://github.com/pranav2411/TunnelSnap/releases/latest/download/TunnelSnap-macOS.dmg" target="_blank" rel="noopener" class="os-dl-pill js-dl-trigger" data-os="mac" id="dlMacHero">Mac (.dmg)</a>
+          <a href="https://github.com/pranavkhandelwal/TunnelSnap/releases/latest/download/TunnelSnap-Windows-Setup.exe" target="_blank" rel="noopener" class="os-dl-pill js-dl-trigger" data-os="win" id="dlWinHero">Windows (.exe)</a>
         </div>
 
         <div class="hero-trust-row">
@@ -1124,9 +1116,9 @@
           </ul>
           <div class="desktop-dl-btn-group">
             <a href="https://github.com/pranav2411/TunnelSnap/releases/latest/download/TunnelSnap-macOS.dmg"
-              target="_blank" rel="noopener" class="tier-cta-btn primary">Download Mac (.dmg)</a>
+              target="_blank" rel="noopener" class="tier-cta-btn primary js-dl-trigger" data-os="mac">Download Mac (.dmg)</a>
             <a href="https://github.com/pranav2411/TunnelSnap/releases/latest/download/TunnelSnap-Windows-Setup.exe"
-              target="_blank" rel="noopener" class="tier-cta-btn secondary">Download Windows (.exe)</a>
+              target="_blank" rel="noopener" class="tier-cta-btn secondary js-dl-trigger" data-os="win">Download Windows (.exe)</a>
           </div>
         </div>
 
@@ -1455,6 +1447,54 @@
 
         <button type="submit" class="auth-submit-btn" id="btnSaveProfile">Save Profile &amp; Continue &rarr;</button>
       </form>
+    </div>
+  </div>
+
+  <!-- Post-Download Install Guide Modal -->
+  <div class="modal-backdrop" id="installGuideModal">
+    <div class="auth-modal-card" style="max-width: 470px; text-align: left;">
+      <button class="modal-close-btn" id="btnCloseInstallGuide" type="button">&times;</button>
+      <div style="text-align: center; margin-bottom: 12px;">
+        <div class="auth-logo-center">
+          <div class="auth-mascot-ring">
+            <svg viewBox="0 0 80 80" width="56" height="56" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="40" cy="40" r="38" fill="#fff1f2"/>
+              <polygon points="18,36 14,12 31,26" fill="#be123c"/>
+              <polygon points="20,33 17,17 28,26" fill="#fda4af"/>
+              <polygon points="62,36 66,12 49,26" fill="#be123c"/>
+              <polygon points="60,33 63,17 52,26" fill="#fda4af"/>
+              <polygon points="16,36 40,21 64,36 57,59 40,66 23,59" fill="#e11d48"/>
+              <polygon points="16,36 29,48 40,66 23,59" fill="#ffffff"/>
+              <polygon points="64,36 51,48 40,66 57,59" fill="#ffffff"/>
+              <polygon points="37,56 43,56 40,60" fill="#0f172a"/>
+              <circle cx="30" cy="41" r="4" fill="#0f172a"/>
+              <circle cx="50" cy="41" r="4" fill="#0f172a"/>
+              <circle cx="30.8" cy="40.2" r="1.8" fill="#38bdf8"/>
+              <circle cx="50.8" cy="40.2" r="1.8" fill="#38bdf8"/>
+            </svg>
+          </div>
+        </div>
+        <h2 class="font-playfair font-savage" id="installGuideTitle" style="font-size: 1.45rem;">Your Download Started!</h2>
+        <p class="auth-sub" id="installGuideSub" style="margin-bottom: 0;">Follow these quick steps to open TunnelSnap on your computer:</p>
+      </div>
+
+      <div id="installGuideMac" style="display: flex; flex-direction: column; gap: 10px; font-size: 0.85rem; color: var(--text-secondary);">
+        <div><strong>1. Install:</strong> Open <code>TunnelSnap-macOS.dmg</code> and drag <strong>TunnelSnap</strong> into <strong>Applications</strong>.</div>
+        <div><strong>2. First-time Mac Gatekeeper fix:</strong> If macOS says <em>"damaged and can't be opened"</em>, open <strong>Terminal</strong> and run:</div>
+        <div class="unsigned-cmd-row">
+          <code>xattr -cr /Applications/TunnelSnap.app</code>
+          <button type="button" class="mini-copy-inline" id="btnCopyMacFix">Copy</button>
+        </div>
+        <div><strong>3. Launch:</strong> Open <strong>TunnelSnap</strong> from Applications, enter any port (e.g. <code>3000</code>), and share!</div>
+      </div>
+
+      <div id="installGuideWin" style="display: none; flex-direction: column; gap: 10px; font-size: 0.85rem; color: var(--text-secondary);">
+        <div><strong>1. Install:</strong> Double-click <code>TunnelSnap-Windows-Setup.exe</code>.</div>
+        <div><strong>2. Windows SmartScreen:</strong> If Windows shows a security prompt, click <strong>More info &rarr; Run anyway</strong>.</div>
+        <div><strong>3. Launch:</strong> Open <strong>TunnelSnap</strong>, enter any local port (e.g. <code>3000</code>), and share your link &amp; QR code!</div>
+      </div>
+
+      <button type="button" class="auth-submit-btn" id="btnInstallGuideDone" style="width: 100%; margin-top: 16px;">Got It!</button>
     </div>
   </div>
 
