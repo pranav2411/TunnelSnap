@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "TunnelSnap Localhost Relay",
+  "version": "1.0.0",
+  "description": "Enables zero-terminal, CORS-free localhost tunneling from TunnelSnap to any mobile phone or remote browser.",
+  "host_permissions": [
+    "http://localhost/*",
+    "http://127.0.0.1/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://tunnel-snap.vercel.app/*",
+        "https://tunnelsnap.pixorva.com/*",
+        "http://localhost:4050/*",
+        "http://127.0.0.1:4050/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ]
+}

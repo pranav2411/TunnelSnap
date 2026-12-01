@@ -1161,7 +1161,10 @@
 
     relayWs.onopen = () => {
       console.log('[Relay] In-browser relay live for session:', sessionId);
-      updateRelayStatus('live', `Relaying localhost:${targetPort} live from this tab`);
+      const viaExt = Boolean(document.documentElement.dataset.tunnelsnapExtension);
+      updateRelayStatus('live', viaExt
+        ? `Relaying localhost:${targetPort} via Extension (CORS-Free)`
+        : `Relaying localhost:${targetPort} live from this tab`);
     };
 
     relayWs.onmessage = async (evt) => {
@@ -1194,6 +1197,31 @@
     };
   }
 
+  function fetchViaExtension(payload) {
+    return new Promise((resolve, reject) => {
+      const reqId = `ext_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      const timer = setTimeout(() => {
+        window.removeEventListener('message', onMsg);
+        reject(new Error('Extension relay timeout'));
+      }, 14000);
+
+      function onMsg(event) {
+        if (event.source !== window || !event.data || event.data.type !== 'TUNNELSNAP_EXT_RESPONSE') return;
+        if (event.data.requestId !== reqId) return;
+        clearTimeout(timer);
+        window.removeEventListener('message', onMsg);
+        if (event.data.response && event.data.response.ok) {
+          resolve(event.data.response);
+        } else {
+          reject(new Error((event.data.response && event.data.response.error) || 'Extension fetch failed'));
+        }
+      }
+
+      window.addEventListener('message', onMsg);
+      window.postMessage({ type: 'TUNNELSNAP_EXT_FETCH', requestId: reqId, payload }, '*');
+    });
+  }
+
   async function handleRelayedHttpRequest(msg, targetPort) {
     const localUrl = `http://127.0.0.1:${targetPort}${msg.url || '/'}`;
     const fetchOpts = {
@@ -1215,36 +1243,50 @@
     }
 
     try {
-      const resp = await fetch(localUrl, fetchOpts);
-      const respHeaders = {};
-      resp.headers.forEach((val, key) => {
-        respHeaders[key] = val;
-      });
+      let status, respHeaders, bodyContent, isBase64;
 
-      const contentType = resp.headers.get('content-type') || '';
-      const isText = contentType.includes('text') || contentType.includes('json') || contentType.includes('javascript') || contentType.includes('xml') || contentType.includes('svg');
-
-      let bodyContent;
-      let isBase64 = false;
-
-      if (isText) {
-        bodyContent = await resp.text();
+      if (document.documentElement.dataset.tunnelsnapExtension) {
+        const extResp = await fetchViaExtension({
+          url: localUrl,
+          method: fetchOpts.method,
+          headers: fetchOpts.headers,
+          body: fetchOpts.body
+        });
+        status = extResp.status;
+        respHeaders = extResp.headers || {};
+        bodyContent = extResp.body;
+        isBase64 = Boolean(extResp.isBase64);
       } else {
-        const buffer = await resp.arrayBuffer();
-        const bytes = new Uint8Array(buffer);
-        let binary = '';
-        for (let i = 0; i < bytes.byteLength; i++) {
-          binary += String.fromCharCode(bytes[i]);
+        const resp = await fetch(localUrl, fetchOpts);
+        respHeaders = {};
+        resp.headers.forEach((val, key) => {
+          respHeaders[key] = val;
+        });
+
+        const contentType = resp.headers.get('content-type') || '';
+        const isText = contentType.includes('text') || contentType.includes('json') || contentType.includes('javascript') || contentType.includes('xml') || contentType.includes('svg');
+
+        isBase64 = false;
+        if (isText) {
+          bodyContent = await resp.text();
+        } else {
+          const buffer = await resp.arrayBuffer();
+          const bytes = new Uint8Array(buffer);
+          let binary = '';
+          for (let i = 0; i < bytes.byteLength; i++) {
+            binary += String.fromCharCode(bytes[i]);
+          }
+          bodyContent = btoa(binary);
+          isBase64 = true;
         }
-        bodyContent = btoa(binary);
-        isBase64 = true;
+        status = resp.status;
       }
 
       if (relayWs && relayWs.readyState === WebSocket.OPEN) {
         relayWs.send(JSON.stringify({
           type: 'HTTP_RESPONSE',
           requestId: msg.requestId,
-          status: resp.status,
+          status: status,
           headers: respHeaders,
           body: bodyContent,
           isBase64: isBase64
