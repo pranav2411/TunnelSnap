@@ -269,6 +269,9 @@
   }
 
   async function init() {
+    if (window.tunnelSnapDesktop) {
+      document.body.classList.add('is-desktop-app');
+    }
     loadUserState();
     loadAuthConfig();
     loadPaymentConfig();

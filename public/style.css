@@ -333,6 +333,24 @@ body {
   color: var(--text-muted);
 }
 
+/* Focused Console-Only Mode when running inside TunnelSnap Desktop App (.dmg / .exe) */
+body.is-desktop-app .hero-section,
+body.is-desktop-app .marquee-band,
+body.is-desktop-app .how-section,
+body.is-desktop-app .pricing-section,
+body.is-desktop-app .features-section,
+body.is-desktop-app .cta-banner-section,
+body.is-desktop-app .app-footer,
+body.is-desktop-app .nav-links,
+body.is-desktop-app .free-credits-badge:not(.active) {
+  display: none !important;
+}
+
+body.is-desktop-app .console-section {
+  padding: 28px 20px 40px;
+  min-height: calc(100vh - 68px);
+}
+
 .os-dl-pill {
   display: inline-flex;
   align-items: center;
