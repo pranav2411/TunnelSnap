@@ -518,6 +518,7 @@ function sanitizeUser(u) {
     phone: u.phone || '',
     role: u.role || 'Developer',
     provider: u.provider || 'email',
+    profileComplete: u.profileComplete !== undefined ? u.profileComplete : Boolean(u.phone),
     freePasses: u.freePasses ?? 10,
     registeredAt: u.registeredAt,
     loggedIn: true
@@ -677,8 +678,9 @@ app.post('/api/auth/google', async (req, res) => {
         name: verifiedName || verifiedEmail.split('@')[0],
         email: verifiedEmail,
         phone: '',
-        role: 'Developer',
+        role: 'Frontend Developer',
         provider: 'google',
+        profileComplete: false,
         freePasses: 10,
         registeredAt: new Date().toISOString()
       };
@@ -688,6 +690,7 @@ app.post('/api/auth/google', async (req, res) => {
       return res.json({
         success: true,
         isNewUser: true,
+        needsProfileSetup: true,
         user: sanitizeUser(newUser),
         token: createAuthToken(verifiedEmail)
       });
@@ -705,6 +708,7 @@ app.post('/api/auth/google', async (req, res) => {
     return res.json({
       success: true,
       isNewUser: false,
+      needsProfileSetup: existing.profileComplete === false,
       user: sanitizeUser(existing),
       token: createAuthToken(verifiedEmail)
     });
@@ -712,6 +716,35 @@ app.post('/api/auth/google', async (req, res) => {
     console.error('[Auth Google] Error:', err);
     return res.status(500).json({ success: false, error: 'Google authentication failed.' });
   }
+});
+
+// Update User Profile (Used after Google Sign-Up & from Navbar Profile Settings)
+app.post('/api/auth/profile', (req, res) => {
+  const { email, name, phone, role } = req.body || {};
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+
+  if (!normalizedEmail || !usersStore[normalizedEmail]) {
+    return res.status(404).json({ success: false, error: 'User account not found.' });
+  }
+  if (!name || String(name).trim().length < 2) {
+    return res.status(400).json({ success: false, error: 'Please enter your full name (at least 2 characters).' });
+  }
+  const cleanPhone = String(phone || '').replace(/\D/g, '');
+  if (!cleanPhone || cleanPhone.length < 10) {
+    return res.status(400).json({ success: false, error: 'Please enter a valid 10-digit mobile number.' });
+  }
+
+  const user = usersStore[normalizedEmail];
+  user.name = String(name).trim();
+  user.phone = '+91 ' + cleanPhone.slice(-10);
+  user.role = role || user.role || 'Frontend Developer';
+  user.profileComplete = true;
+  saveUsersMap(usersStore);
+
+  return res.json({
+    success: true,
+    user: sanitizeUser(user)
+  });
 });
 
 // REST API: Network info (for local offline fallback)

@@ -559,14 +559,124 @@
       authModal.classList.remove('active');
       renderAuthState();
 
-      const msg = data.isNewUser
-        ? `Google Sign-Up complete! Welcome, ${currentUser.name}. Your 10 free passes are active!`
-        : `Welcome back, ${currentUser.name}! Signed in with Google.`;
-      showToast(msg);
-      const consoleEl = document.getElementById('console');
-      if (consoleEl) consoleEl.scrollIntoView({ behavior: 'smooth' });
+      if (data.needsProfileSetup) {
+        openProfileModal(true);
+      } else {
+        showToast(`Welcome back, ${currentUser.name}! Signed in with Google.`);
+        const consoleEl = document.getElementById('console');
+        if (consoleEl) consoleEl.scrollIntoView({ behavior: 'smooth' });
+      }
     } catch (err) {
       showAuthError('Unable to reach authentication server for Google Sign-In.');
+    }
+  }
+
+  // Profile Settings & Google Profile Completion Modal
+  const profileModal = document.getElementById('profileModal');
+  const btnCloseProfileModal = document.getElementById('btnCloseProfileModal');
+  const profileModalTitle = document.getElementById('profileModalTitle');
+  const profileModalSubtitle = document.getElementById('profileModalSubtitle');
+  const profileErrorAlert = document.getElementById('profileErrorAlert');
+  const profileForm = document.getElementById('profileForm');
+  const profileEmail = document.getElementById('profileEmail');
+  const profileName = document.getElementById('profileName');
+  const profilePhone = document.getElementById('profilePhone');
+  const profileRole = document.getElementById('profileRole');
+  const profilePasses = document.getElementById('profilePasses');
+  const btnSaveProfile = document.getElementById('btnSaveProfile');
+  let profileSetupRequired = false;
+
+  function openProfileModal(isOnboarding = false) {
+    if (!currentUser || !profileModal) return;
+    profileSetupRequired = isOnboarding;
+    if (profileErrorAlert) {
+      profileErrorAlert.style.display = 'none';
+      profileErrorAlert.textContent = '';
+    }
+    if (profileModalTitle) {
+      profileModalTitle.textContent = isOnboarding ? 'Complete Your Profile' : 'Profile Settings';
+    }
+    if (profileModalSubtitle) {
+      profileModalSubtitle.textContent = isOnboarding
+        ? 'One quick step — add your mobile number & developer role to finish Google sign-up.'
+        : 'Manage your TunnelSnap account details and developer role.';
+    }
+    if (btnCloseProfileModal) {
+      btnCloseProfileModal.style.display = isOnboarding ? 'none' : 'block';
+    }
+    if (profileEmail) profileEmail.value = currentUser.email || '';
+    if (profileName) profileName.value = currentUser.name || '';
+    if (profilePhone) profilePhone.value = (currentUser.phone || '').replace(/^\+91\s*/, '');
+    if (profileRole && currentUser.role) profileRole.value = currentUser.role;
+    if (profilePasses) profilePasses.value = `${currentUser.freePasses ?? 10} Free Passes`;
+    if (btnSaveProfile) {
+      btnSaveProfile.textContent = isOnboarding ? 'Activate 10 Free Passes ->' : 'Save Profile Changes ->';
+    }
+    profileModal.classList.add('active');
+    if (isOnboarding && profilePhone) profilePhone.focus();
+  }
+
+  async function handleProfileSave(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    if (!currentUser) return;
+    if (profileErrorAlert) profileErrorAlert.style.display = 'none';
+
+    const name = profileName ? profileName.value.trim() : '';
+    const rawPhone = profilePhone ? profilePhone.value.trim() : '';
+    const cleanPhone = rawPhone.replace(/\D/g, '');
+    const role = profileRole ? profileRole.value : 'Frontend Developer';
+
+    if (!name || name.length < 2) {
+      if (profileErrorAlert) {
+        profileErrorAlert.textContent = 'Please enter your full name (at least 2 characters).';
+        profileErrorAlert.style.display = 'block';
+      }
+      return;
+    }
+    if (!cleanPhone || cleanPhone.length < 10) {
+      if (profileErrorAlert) {
+        profileErrorAlert.textContent = 'Please enter a valid 10-digit mobile number.';
+        profileErrorAlert.style.display = 'block';
+      }
+      return;
+    }
+
+    try {
+      if (btnSaveProfile) btnSaveProfile.disabled = true;
+      const res = await fetch(apiUrl('/api/auth/profile'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: currentUser.email, name, phone: cleanPhone, role })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        if (profileErrorAlert) {
+          profileErrorAlert.textContent = data.error || 'Could not save profile.';
+          profileErrorAlert.style.display = 'block';
+        }
+        return;
+      }
+
+      currentUser = data.user;
+      localStorage.setItem('tunnelsnap_current_user', JSON.stringify(currentUser));
+      renderAuthState();
+      profileModal.classList.remove('active');
+      showToast(profileSetupRequired
+        ? `Welcome, ${currentUser.name}! Your 10 free passes are active!`
+        : 'Profile settings updated!');
+
+      if (profileSetupRequired) {
+        const consoleEl = document.getElementById('console');
+        if (consoleEl) consoleEl.scrollIntoView({ behavior: 'smooth' });
+      }
+      profileSetupRequired = false;
+    } catch (err) {
+      if (profileErrorAlert) {
+        profileErrorAlert.textContent = 'Unable to reach server. Please try again.';
+        profileErrorAlert.style.display = 'block';
+      }
+    } finally {
+      if (btnSaveProfile) btnSaveProfile.disabled = false;
     }
   }
 
@@ -1363,6 +1473,20 @@
 
     btnCloseAuthModal?.addEventListener('click', () => {
       authModal.classList.remove('active');
+    });
+
+    // Profile Settings Modal Listeners
+    const userProfilePillBtn = document.getElementById('userProfilePill');
+    userProfilePillBtn?.addEventListener('click', () => openProfileModal(false));
+    profileForm?.addEventListener('submit', handleProfileSave);
+    btnSaveProfile?.addEventListener('click', handleProfileSave);
+    btnCloseProfileModal?.addEventListener('click', () => {
+      if (!profileSetupRequired) profileModal?.classList.remove('active');
+    });
+    profileModal?.addEventListener('click', (e) => {
+      if (e.target === profileModal && !profileSetupRequired) {
+        profileModal.classList.remove('active');
+      }
     });
 
     authModal?.addEventListener('click', (e) => {

@@ -222,6 +222,15 @@ body {
   font-size: 0.82rem;
   font-weight: 700;
   color: var(--text-primary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-family: inherit;
+}
+
+.user-profile-pill:hover {
+  background: #fff1f2;
+  border-color: var(--primary-border);
+  color: var(--primary-color);
 }
 
 .user-avatar-icon {
