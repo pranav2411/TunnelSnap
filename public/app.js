@@ -928,11 +928,52 @@
     saveActiveTunnelsToStorage();
   }
 
-  async function scanAndShowLocalServers() {
+  async function getLocalNetworkPermissionState() {
+    try {
+      if (navigator.permissions && typeof navigator.permissions.query === 'function') {
+        const status = await navigator.permissions.query({ name: 'local-network-access' });
+        return status ? status.state : 'unknown';
+      }
+    } catch (e) {}
+    return 'unknown';
+  }
+
+  async function scanAndShowLocalServers(skipPrePrompt = false) {
     const panel = document.getElementById('discoveredPortsPanel');
     const grid = document.getElementById('discoveredPortsGrid');
     const summary = document.getElementById('discoveredSummary');
     if (!panel || !grid || !summary) return;
+
+    const isDesktopOrExt = Boolean(
+      (window.tunnelSnapDesktop && typeof window.tunnelSnapDesktop.scanPorts === 'function') ||
+      document.documentElement.dataset.tunnelsnapExtension
+    );
+
+    let lnaState = 'granted';
+    if (!isDesktopOrExt) {
+      lnaState = await getLocalNetworkPermissionState();
+      if (lnaState === 'denied') {
+        panel.style.display = 'block';
+        summary.textContent = 'Local Network Access is blocked in Chrome';
+        grid.innerHTML = '<div style="font-size:0.82rem; color:#9f1239; grid-column:1/-1;">Click the <strong>site settings icon</strong> (left of the URL bar) &rarr; set <strong>Local network access</strong> to <strong>Allow</strong>, then click <strong>Check Server</strong> again.</div>';
+        return;
+      }
+
+      const alreadyPrompted = localStorage.getItem('tunnelsnap_lna_prompted') === '1';
+      if (!skipPrePrompt && (lnaState === 'prompt' || (lnaState === 'unknown' && !alreadyPrompted))) {
+        showConfirmDialog({
+          title: 'Allow Localhost Scanning?',
+          message: 'To detect your running local servers (ports 3000, 4000, 5173, 8080, etc.), your browser will ask permission to access apps on this device. Please click "Allow" when prompted.',
+          confirmText: 'Continue & Scan',
+          cancelText: 'Cancel',
+          onConfirm: () => {
+            try { localStorage.setItem('tunnelsnap_lna_prompted', '1'); } catch (e) {}
+            scanAndShowLocalServers(true);
+          }
+        });
+        return;
+      }
+    }
 
     panel.style.display = 'block';
     summary.textContent = 'Scanning active localhost servers...';
@@ -948,16 +989,22 @@
         const res = await window.tunnelSnapDesktop.scanPorts();
         if (res && res.ok) servers = res.servers || [];
       } else {
-        const common = [3000, 3001, 3002, 4000, 4050, 4200, 5000, 5173, 8000, 8080];
-        await Promise.all(common.map(async (p) => {
+        const probePort = async (p, timeoutMs) => {
           try {
             const ctrl = new AbortController();
-            const t = setTimeout(() => ctrl.abort(), 2500);
+            const t = setTimeout(() => ctrl.abort(), timeoutMs);
             await fetch(`http://127.0.0.1:${p}`, { mode: 'no-cors', signal: ctrl.signal });
             clearTimeout(t);
             servers.push({ port: p, process: 'Local Server', title: `Running on :${p}` });
           } catch (e) {}
-        }));
+        };
+
+        // Probe :3000 first with a generous timeout if browser permission prompt may appear
+        const firstTimeout = lnaState === 'granted' ? 1500 : 15000;
+        await probePort(3000, firstTimeout);
+
+        const rest = [3001, 3002, 4000, 4050, 4200, 5000, 5173, 8000, 8080];
+        await Promise.all(rest.map((p) => probePort(p, 1500)));
         servers.sort((a, b) => a.port - b.port);
       }
     } catch (err) {}
@@ -2074,7 +2121,7 @@
 
     portInput?.addEventListener('change', checkTargetHealth);
     btnPingLocal?.addEventListener('click', checkTargetHealth);
-    btnRefreshHealth?.addEventListener('click', scanAndShowLocalServers);
+    btnRefreshHealth?.addEventListener('click', () => scanAndShowLocalServers(false));
     document.getElementById('btnCloseDiscovered')?.addEventListener('click', () => {
       const panel = document.getElementById('discoveredPortsPanel');
       if (panel) panel.style.display = 'none';
