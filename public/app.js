@@ -1596,10 +1596,17 @@
       headers: {}
     };
 
+    const isCorsFreeRelay = Boolean(
+      (window.tunnelSnapDesktop && typeof window.tunnelSnapDesktop.fetchLocal === 'function') ||
+      document.documentElement.dataset.tunnelsnapExtension
+    );
+
     if (msg.headers) {
       Object.entries(msg.headers).forEach(([k, v]) => {
         const lower = k.toLowerCase();
-        if (!['host', 'connection', 'content-length', 'cookie', 'origin', 'referer', 'sec-fetch-dest', 'sec-fetch-mode', 'sec-fetch-site'].includes(lower)) {
+        const blockedAlways = ['host', 'connection', 'content-length', 'cookie', 'origin', 'referer', 'sec-fetch-dest', 'sec-fetch-mode', 'sec-fetch-site', 'sec-fetch-user', 'upgrade-insecure-requests', 'x-real-ip', 'x-forwarded-for', 'x-forwarded-proto', 'x-forwarded-host', 'x-forwarded-port'];
+        const blockedInBrowser = ['accept-encoding', 'cache-control', 'pragma', 'user-agent', 'sec-ch-ua', 'sec-ch-ua-mobile', 'sec-ch-ua-platform', 'priority'];
+        if (!blockedAlways.includes(lower) && (isCorsFreeRelay || !blockedInBrowser.includes(lower))) {
           fetchOpts.headers[k] = v;
         }
       });
