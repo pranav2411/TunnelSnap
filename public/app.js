@@ -2,11 +2,11 @@
 (function () {
   'use strict';
 
-  // Backend URL Configuration (Same-Origin on Localhost, Render Backend on Vercel)
-  const isLocalHost = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+  // Backend URL Configuration (Render Backend on Vercel static hosting, Same-Origin on Ubuntu/Localhost)
+  const isVercelHost = window.location.hostname.endsWith('.vercel.app');
   const metaApiUrl = document.querySelector('meta[name="tunnelsnap-api"]')?.getAttribute('content') || '';
   const storedApiUrl = localStorage.getItem('tunnelsnap_api_url') || '';
-  const API_BASE_URL = (window.TUNNELSNAP_API_URL || storedApiUrl || (isLocalHost ? '' : metaApiUrl) || '').replace(/\/+$/, '');
+  const API_BASE_URL = (window.TUNNELSNAP_API_URL || storedApiUrl || (isVercelHost ? metaApiUrl : '') || '').replace(/\/+$/, '');
 
   function apiUrl(path) {
     return `${API_BASE_URL}${path}`;
