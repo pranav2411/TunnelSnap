@@ -948,11 +948,11 @@
         const res = await window.tunnelSnapDesktop.scanPorts();
         if (res && res.ok) servers = res.servers || [];
       } else {
-        const common = [3000, 3001, 4050, 5000, 5173, 8000, 8080];
+        const common = [3000, 3001, 3002, 4000, 4050, 4200, 5000, 5173, 8000, 8080];
         await Promise.all(common.map(async (p) => {
           try {
             const ctrl = new AbortController();
-            const t = setTimeout(() => ctrl.abort(), 500);
+            const t = setTimeout(() => ctrl.abort(), 2500);
             await fetch(`http://127.0.0.1:${p}`, { mode: 'no-cors', signal: ctrl.signal });
             clearTimeout(t);
             servers.push({ port: p, process: 'Local Server', title: `Running on :${p}` });
@@ -969,7 +969,7 @@
 
     if (servers.length === 0) {
       summary.textContent = 'No active localhost servers detected';
-      grid.innerHTML = '<div style="font-size:0.82rem; color:#64748b; grid-column:1/-1;">Start a local dev server (e.g. <code>npm run dev</code> on port 3000) and click <strong>Check Server</strong> again.</div>';
+      grid.innerHTML = '<div style="font-size:0.82rem; color:#64748b; grid-column:1/-1;">Start a local dev server (e.g. port 3000) and click <strong>Allow</strong> if Chrome asks for Local Network Access, or use the <strong>TunnelSnap Desktop App</strong> for automatic port scanning.</div>';
       return;
     }
 
