@@ -950,9 +950,11 @@
     );
 
     let lnaState = 'granted';
+    const lnaGrantedFlag = localStorage.getItem('tunnelsnap_lna_granted') === '1';
     if (!isDesktopOrExt) {
       lnaState = await getLocalNetworkPermissionState();
       if (lnaState === 'denied') {
+        try { localStorage.removeItem('tunnelsnap_lna_granted'); } catch (e) {}
         panel.style.display = 'block';
         summary.textContent = 'Local Network Access is blocked in Chrome';
         grid.innerHTML = '<div style="font-size:0.82rem; color:#9f1239; grid-column:1/-1;">Click the <strong>site settings icon</strong> (left of the URL bar) &rarr; set <strong>Local network access</strong> to <strong>Allow</strong>, then click <strong>Check Server</strong> again.</div>';
@@ -960,7 +962,7 @@
       }
 
       const alreadyPrompted = localStorage.getItem('tunnelsnap_lna_prompted') === '1';
-      if (!skipPrePrompt && (lnaState === 'prompt' || (lnaState === 'unknown' && !alreadyPrompted))) {
+      if (!skipPrePrompt && lnaState !== 'granted' && !lnaGrantedFlag && !alreadyPrompted) {
         showConfirmDialog({
           title: 'Allow Localhost Scanning?',
           message: 'To detect your running local servers (ports 3000, 4000, 5173, 8080, etc.), your browser will ask permission to access apps on this device. Please click "Allow" when prompted.',
@@ -1012,6 +1014,10 @@
     if (btnRefreshHealth) {
       btnRefreshHealth.disabled = false;
       btnRefreshHealth.textContent = 'Check Server';
+    }
+
+    if (servers.length > 0) {
+      try { localStorage.setItem('tunnelsnap_lna_granted', '1'); } catch (e) {}
     }
 
     if (servers.length === 0) {
