@@ -32,6 +32,8 @@
   let countdownTimer = null;
   let totalSessionSecs = 300;
   let remainingSecs = 0;
+  const activeTunnels = new Map(); // sessionId -> sessionData
+  const multiTunnelsBar = document.getElementById('multiTunnelsBar');
 
   // DOM Elements - Nav & Auth States
   const navLoggedOut = document.getElementById('navLoggedOut');
@@ -106,9 +108,10 @@
   const terminalSnippetCode = document.getElementById('terminalSnippetCode');
   const btnCopyNpxCmd = document.getElementById('btnCopyNpxCmd');
 
-  // WebSocket Relay State
-  let relayWs = null;
-  let relayedRequestCount = 0;
+  // WebSocket Relay State (per-sessionId for multi-tunnel support)
+  const relaySockets = new Map();
+  const relayRequestCounts = new Map();
+  const relayStatuses = new Map();
 
   // Expired Card
   const expiredSessionCard = document.getElementById('expiredSessionCard');
@@ -770,46 +773,159 @@
     });
   }
 
-  // Check if session is already running on the server (or saved in localStorage)
-  async function checkExistingSession() {
-    let saved = null;
+  function saveActiveTunnelsToStorage() {
     try {
-      const raw = localStorage.getItem('tunnelsnap_active_session');
-      if (raw) saved = JSON.parse(raw);
+      const list = Array.from(activeTunnels.values());
+      if (list.length > 0) {
+        localStorage.setItem('tunnelsnap_active_sessions', JSON.stringify(list));
+        if (currentSession) {
+          localStorage.setItem('tunnelsnap_active_session', JSON.stringify(currentSession));
+        }
+      } else {
+        localStorage.removeItem('tunnelsnap_active_sessions');
+        localStorage.removeItem('tunnelsnap_active_session');
+      }
+    } catch (e) {}
+  }
+
+  function formatTunnelShortTime(secs) {
+    const s = Math.max(0, Math.floor(secs));
+    const hrs = Math.floor(s / 3600);
+    const mins = Math.floor((s % 3600) / 60);
+    const rem = s % 60;
+    if (hrs > 0) return `${hrs}:${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+    return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+  }
+
+  function renderMultiTunnelsBar() {
+    if (!multiTunnelsBar) return;
+    if (activeTunnels.size === 0) {
+      multiTunnelsBar.style.display = 'none';
+      multiTunnelsBar.innerHTML = '';
+      return;
+    }
+
+    multiTunnelsBar.style.display = 'flex';
+    multiTunnelsBar.innerHTML = '';
+
+    activeTunnels.forEach((t) => {
+      const isCurrent = currentSession && currentSession.sessionId === t.sessionId;
+      const st = relayStatuses.get(t.sessionId);
+      const isLive = st && st.status === 'live';
+      const rem = t.expiresAt ? Math.max(0, Math.round((t.expiresAt - Date.now()) / 1000)) : (t.remainingSeconds || 0);
+
+      const pill = document.createElement('button');
+      pill.type = 'button';
+      pill.className = `tunnel-tab-pill${isCurrent ? ' active' : ''}`;
+      pill.innerHTML = `<span class="tunnel-tab-dot${isLive ? '' : ' offline'}"></span><span>:${t.targetPort || 3000}</span><span class="tunnel-tab-time" data-tunnel-time="${t.sessionId}">${formatTunnelShortTime(rem)}</span>`;
+      pill.addEventListener('click', () => {
+        if (!currentSession || currentSession.sessionId !== t.sessionId) {
+          currentSession = t;
+          totalSessionSecs = (t.durationMinutes || 5) * 60;
+          remainingSecs = t.expiresAt ? Math.max(0, Math.round((t.expiresAt - Date.now()) / 1000)) : (t.remainingSeconds || totalSessionSecs);
+          renderActiveSession(t);
+        }
+      });
+      multiTunnelsBar.appendChild(pill);
+    });
+
+    const addBtn = document.createElement('button');
+    addBtn.type = 'button';
+    addBtn.className = 'tunnel-tab-add';
+    addBtn.textContent = '+ New Tunnel';
+    addBtn.addEventListener('click', () => {
+      const consoleCard = document.querySelector('.console-card');
+      if (consoleCard) consoleCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (portInput) {
+        setTimeout(() => {
+          portInput.focus();
+          portInput.select();
+        }, 250);
+      }
+    });
+    multiTunnelsBar.appendChild(addBtn);
+  }
+
+  // Check if sessions are already running on the server (or saved in localStorage)
+  async function checkExistingSession() {
+    let savedList = [];
+    try {
+      const rawMulti = localStorage.getItem('tunnelsnap_active_sessions');
+      if (rawMulti) {
+        const parsed = JSON.parse(rawMulti);
+        if (Array.isArray(parsed)) savedList = parsed;
+      }
+      if (savedList.length === 0) {
+        const rawSingle = localStorage.getItem('tunnelsnap_active_session');
+        if (rawSingle) {
+          const parsedSingle = JSON.parse(rawSingle);
+          if (parsedSingle && parsedSingle.sessionId) savedList = [parsedSingle];
+        }
+      }
     } catch (e) {}
 
-    try {
-      const query = saved && saved.sessionId ? `?sessionId=${encodeURIComponent(saved.sessionId)}` : '';
-      const res = await fetch(apiUrl(`/api/tunnel/status${query}`));
-      const data = await res.json();
-      if (data.active && data.url) {
-        currentSession = data;
-        selectedPort = data.targetPort;
-        if (portInput) portInput.value = data.targetPort;
-        totalSessionSecs = (data.durationMinutes || 5) * 60;
-        remainingSecs = data.remainingSeconds;
-        renderActiveSession(data);
-        return;
+    const restored = [];
+
+    if (savedList.length > 0) {
+      for (const saved of savedList) {
+        if (!saved || !saved.sessionId) continue;
+        let restoredItem = null;
+        try {
+          const res = await fetch(apiUrl(`/api/tunnel/status?sessionId=${encodeURIComponent(saved.sessionId)}`));
+          const data = await res.json();
+          if (data.active && data.url) {
+            restoredItem = data;
+          }
+        } catch (e) {
+          console.error(e);
+        }
+
+        if (!restoredItem && saved.expiresAt && saved.expiresAt > Date.now()) {
+          const rem = Math.round((saved.expiresAt - Date.now()) / 1000);
+          if (rem > 5) {
+            saved.remainingSeconds = rem;
+            restoredItem = saved;
+          }
+        }
+
+        if (restoredItem) {
+          if (!restoredItem.expiresAt) {
+            restoredItem.expiresAt = Date.now() + (restoredItem.remainingSeconds || (restoredItem.durationMinutes || 5) * 60) * 1000;
+          }
+          restored.push(restoredItem);
+        }
       }
-    } catch (e) {
-      console.error(e);
+    } else {
+      try {
+        const res = await fetch(apiUrl('/api/tunnel/status'));
+        const data = await res.json();
+        if (data.active && data.url) {
+          if (!data.expiresAt) {
+            data.expiresAt = Date.now() + (data.remainingSeconds || (data.durationMinutes || 5) * 60) * 1000;
+          }
+          restored.push(data);
+        }
+      } catch (e) {
+        console.error(e);
+      }
     }
 
-    // If Render restarted while timer is still valid, restore locally & re-connect relay
-    if (saved && saved.expiresAt && saved.expiresAt > Date.now()) {
-      const rem = Math.round((saved.expiresAt - Date.now()) / 1000);
-      if (rem > 5) {
-        saved.remainingSeconds = rem;
-        currentSession = saved;
-        selectedPort = saved.targetPort || 3000;
-        if (portInput) portInput.value = selectedPort;
-        totalSessionSecs = (saved.durationMinutes || 5) * 60;
-        remainingSecs = rem;
-        renderActiveSession(saved);
-        return;
-      }
+    if (restored.length > 0) {
+      restored.forEach((item) => {
+        activeTunnels.set(item.sessionId, item);
+        connectBrowserRelay(item.sessionId, item.targetPort || 3000);
+      });
+      const primary = restored[restored.length - 1];
+      currentSession = primary;
+      selectedPort = primary.targetPort || 3000;
+      if (portInput) portInput.value = selectedPort;
+      totalSessionSecs = (primary.durationMinutes || 5) * 60;
+      remainingSecs = primary.expiresAt ? Math.max(0, Math.round((primary.expiresAt - Date.now()) / 1000)) : (primary.remainingSeconds || totalSessionSecs);
+      renderActiveSession(primary);
+      return;
     }
-    localStorage.removeItem('tunnelsnap_active_session');
+
+    saveActiveTunnelsToStorage();
   }
 
   async function scanAndShowLocalServers() {
@@ -1297,66 +1413,97 @@
     }
   }
 
-  function updateRelayTrafficDisplay() {
+  function updateRelayTrafficDisplay(sessionId) {
+    const sid = sessionId || (currentSession && currentSession.sessionId);
+    const count = sid ? (relayRequestCounts.get(sid) || 0) : 0;
     if (relayTrafficCounter) {
-      relayTrafficCounter.textContent = `${relayedRequestCount} request${relayedRequestCount === 1 ? '' : 's'}`;
+      relayTrafficCounter.textContent = `${count} request${count === 1 ? '' : 's'}`;
     }
   }
 
   function connectBrowserRelay(sessionId, targetPort) {
-    if (relayWs) {
-      try { relayWs.close(); } catch (e) {}
-      relayWs = null;
-    }
-
-    relayedRequestCount = 0;
-    updateRelayTrafficDisplay();
-    updateRelayStatus('connecting', 'Connecting browser relay...');
-
-    const wsUrl = `${wsBaseUrl()}/api/relay-ws?sessionId=${encodeURIComponent(sessionId)}&targetPort=${targetPort}`;
-
-    try {
-      relayWs = new WebSocket(wsUrl);
-    } catch (err) {
-      console.error('[Relay] WebSocket init error:', err);
-      updateRelayStatus('offline', 'Web relay unavailable. Use Terminal CLI.');
+    const existingWs = relaySockets.get(sessionId);
+    if (existingWs && (existingWs.readyState === WebSocket.OPEN || existingWs.readyState === WebSocket.CONNECTING)) {
+      const st = relayStatuses.get(sessionId);
+      if (currentSession && currentSession.sessionId === sessionId) {
+        updateRelayTrafficDisplay(sessionId);
+        if (st) updateRelayStatus(st.status, st.text);
+      }
       return;
     }
 
-    relayWs.onopen = () => {
+    if (!relayRequestCounts.has(sessionId)) {
+      relayRequestCounts.set(sessionId, 0);
+    }
+    relayStatuses.set(sessionId, { status: 'connecting', text: 'Connecting browser relay...' });
+    if (currentSession && currentSession.sessionId === sessionId) {
+      updateRelayTrafficDisplay(sessionId);
+      updateRelayStatus('connecting', 'Connecting browser relay...');
+    }
+
+    const wsUrl = `${wsBaseUrl()}/api/relay-ws?sessionId=${encodeURIComponent(sessionId)}&targetPort=${targetPort}`;
+    let ws;
+    try {
+      ws = new WebSocket(wsUrl);
+      relaySockets.set(sessionId, ws);
+    } catch (err) {
+      console.error('[Relay] WebSocket init error:', err);
+      relayStatuses.set(sessionId, { status: 'offline', text: 'Web relay unavailable. Use Terminal CLI.' });
+      if (currentSession && currentSession.sessionId === sessionId) {
+        updateRelayStatus('offline', 'Web relay unavailable. Use Terminal CLI.');
+      }
+      return;
+    }
+
+    ws.onopen = () => {
       console.log('[Relay] In-browser relay live for session:', sessionId);
       const viaDesktop = Boolean(window.tunnelSnapDesktop);
       const viaExt = Boolean(document.documentElement.dataset.tunnelsnapExtension);
-      updateRelayStatus('live', viaDesktop
+      const liveText = viaDesktop
         ? `Relaying localhost:${targetPort} via Desktop App (CORS-Free)`
         : (viaExt
           ? `Relaying localhost:${targetPort} via Extension (CORS-Free)`
-          : `Relaying localhost:${targetPort} live from this tab`));
+          : `Relaying localhost:${targetPort} live from this tab`);
+      relayStatuses.set(sessionId, { status: 'live', text: liveText });
+      if (currentSession && currentSession.sessionId === sessionId) {
+        updateRelayStatus('live', liveText);
+      }
+      renderMultiTunnelsBar();
     };
 
-    relayWs.onmessage = async (evt) => {
+    ws.onmessage = async (evt) => {
       try {
         const msg = JSON.parse(evt.data);
         if (msg.type === 'HTTP_REQUEST') {
-          relayedRequestCount++;
-          updateRelayTrafficDisplay();
-          handleRelayedHttpRequest(msg, targetPort);
+          const nextCount = (relayRequestCounts.get(sessionId) || 0) + 1;
+          relayRequestCounts.set(sessionId, nextCount);
+          if (currentSession && currentSession.sessionId === sessionId) {
+            updateRelayTrafficDisplay(sessionId);
+          }
+          handleRelayedHttpRequest(msg, targetPort, ws);
         }
       } catch (err) {
         console.error('[Relay] Message handling error:', err);
       }
     };
 
-    relayWs.onerror = (err) => {
+    ws.onerror = (err) => {
       console.warn('[Relay] WebSocket error:', err);
     };
 
-    relayWs.onclose = () => {
-      console.log('[Relay] WebSocket closed');
+    ws.onclose = () => {
+      console.log('[Relay] WebSocket closed for session:', sessionId);
+      if (relaySockets.get(sessionId) === ws) {
+        relaySockets.delete(sessionId);
+      }
+      relayStatuses.set(sessionId, { status: 'offline', text: 'Relay disconnected (reconnecting...)' });
       if (currentSession && currentSession.sessionId === sessionId) {
         updateRelayStatus('offline', 'Relay disconnected (reconnecting...)');
+      }
+      renderMultiTunnelsBar();
+      if (activeTunnels.has(sessionId)) {
         setTimeout(() => {
-          if (currentSession && currentSession.sessionId === sessionId) {
+          if (activeTunnels.has(sessionId)) {
             connectBrowserRelay(sessionId, targetPort);
           }
         }, 3000);
@@ -1389,7 +1536,7 @@
     });
   }
 
-  async function handleRelayedHttpRequest(msg, targetPort) {
+  async function handleRelayedHttpRequest(msg, targetPort, ws) {
     const localUrl = `http://127.0.0.1:${targetPort}${msg.url || '/'}`;
     const fetchOpts = {
       method: msg.method || 'GET',
@@ -1463,8 +1610,8 @@
         status = resp.status;
       }
 
-      if (relayWs && relayWs.readyState === WebSocket.OPEN) {
-        relayWs.send(JSON.stringify({
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({
           type: 'HTTP_RESPONSE',
           requestId: msg.requestId,
           status: status,
@@ -1475,8 +1622,8 @@
       }
     } catch (fetchErr) {
       console.error('[Relay] Local dev server fetch failed:', localUrl, fetchErr);
-      if (relayWs && relayWs.readyState === WebSocket.OPEN) {
-        relayWs.send(JSON.stringify({
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({
           type: 'HTTP_RESPONSE',
           requestId: msg.requestId,
           status: 502,
@@ -1496,9 +1643,14 @@
 
   // Render Active Session UI
   function renderActiveSession(data) {
-    try {
-      localStorage.setItem('tunnelsnap_active_session', JSON.stringify(data));
-    } catch (e) {}
+    if (data && data.sessionId) {
+      if (!data.expiresAt) {
+        data.expiresAt = Date.now() + (data.remainingSeconds || (data.durationMinutes || 5) * 60) * 1000;
+      }
+      activeTunnels.set(data.sessionId, data);
+      currentSession = data;
+      saveActiveTunnelsToStorage();
+    }
     expiredSessionCard.style.display = 'none';
     activeSessionCard.style.display = 'block';
 
@@ -1520,9 +1672,10 @@
       btnCopyNpxCmd.dataset.winCmd = `(irm '${cliUrl}') | node`;
     }
 
-    // Connect In-Browser Web Relay
+    // Connect In-Browser Web Relay (reuses open WS if already connected for this sessionId)
     if (data.sessionId) {
       connectBrowserRelay(data.sessionId, activePort);
+      updateRelayTrafficDisplay(data.sessionId);
     }
 
     // Render QR Code (Direct SVG)
@@ -1536,21 +1689,44 @@
         liveQrTarget.innerHTML = '<div>Error loading QR</div>';
       });
 
+    renderMultiTunnelsBar();
     startCountdown();
 
     activeSessionCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
-  // Countdown timer
+  // Countdown timer (ticks all active tunnels simultaneously)
   function startCountdown() {
     if (countdownTimer) clearInterval(countdownTimer);
 
     function tick() {
-      if (remainingSecs <= 0) {
-        clearInterval(countdownTimer);
-        handleSessionExpired();
+      const now = Date.now();
+      const expiredIds = [];
+
+      activeTunnels.forEach((t, sid) => {
+        const rem = t.expiresAt ? Math.max(0, Math.round((t.expiresAt - now) / 1000)) : 0;
+        const pillTimeEl = multiTunnelsBar ? multiTunnelsBar.querySelector(`[data-tunnel-time="${sid}"]`) : null;
+        if (pillTimeEl) {
+          pillTimeEl.textContent = formatTunnelShortTime(rem);
+        }
+        if (rem <= 0) {
+          expiredIds.push(sid);
+        }
+      });
+
+      expiredIds.forEach((sid) => handleSessionExpired(sid));
+
+      if (!currentSession) {
+        if (activeTunnels.size === 0 && countdownTimer) {
+          clearInterval(countdownTimer);
+          countdownTimer = null;
+        }
         return;
       }
+
+      remainingSecs = currentSession.expiresAt
+        ? Math.max(0, Math.round((currentSession.expiresAt - now) / 1000))
+        : Math.max(0, remainingSecs);
 
       const mins = Math.floor(remainingSecs / 60);
       const secs = remainingSecs % 60;
@@ -1561,8 +1737,6 @@
 
       const pct = Math.max(0, Math.min(100, (remainingSecs / totalSessionSecs) * 100));
       liveTimerFill.style.width = `${pct}%`;
-
-      remainingSecs--;
     }
 
     tick();
@@ -1570,12 +1744,41 @@
   }
 
   // Session Expired
-  function handleSessionExpired() {
-    if (relayWs) {
-      try { relayWs.close(); } catch (e) {}
-      relayWs = null;
+  function handleSessionExpired(sessionId) {
+    const sid = sessionId || (currentSession && currentSession.sessionId);
+    if (!sid) return;
+
+    const ws = relaySockets.get(sid);
+    if (ws) {
+      try { ws.close(); } catch (e) {}
+      relaySockets.delete(sid);
+    }
+    relayRequestCounts.delete(sid);
+    relayStatuses.delete(sid);
+    const expiredTunnel = activeTunnels.get(sid);
+    activeTunnels.delete(sid);
+    saveActiveTunnelsToStorage();
+
+    if (activeTunnels.size > 0) {
+      if (currentSession && currentSession.sessionId === sid) {
+        const nextTunnel = activeTunnels.values().next().value;
+        currentSession = nextTunnel;
+        totalSessionSecs = (nextTunnel.durationMinutes || 5) * 60;
+        remainingSecs = nextTunnel.expiresAt ? Math.max(0, Math.round((nextTunnel.expiresAt - Date.now()) / 1000)) : 0;
+        renderActiveSession(nextTunnel);
+      } else {
+        renderMultiTunnelsBar();
+      }
+      showToast(`Tunnel :${expiredTunnel ? expiredTunnel.targetPort : ''} expired.`);
+      return;
+    }
+
+    if (countdownTimer) {
+      clearInterval(countdownTimer);
+      countdownTimer = null;
     }
     currentSession = null;
+    renderMultiTunnelsBar();
     activeSessionCard.style.display = 'none';
     expiredSessionCard.style.display = 'block';
     showToast('Session expired. Tunnel closed.');
@@ -1596,6 +1799,9 @@
       }
       totalSessionSecs += addMinutes * 60;
       remainingSecs = data.remainingSeconds;
+      currentSession.expiresAt = Date.now() + data.remainingSeconds * 1000;
+      activeTunnels.set(currentSession.sessionId, currentSession);
+      saveActiveTunnelsToStorage();
       showToast(`Extended tunnel by +${addMinutes} minutes (Free)!`);
     } catch (err) {
       showToast(err.message || 'Could not extend session');
@@ -1604,31 +1810,52 @@
 
   // Revoke / Stop Session (Custom UI Dialog)
   async function revokeSession() {
+    if (!currentSession) return;
+    const targetSid = currentSession.sessionId;
+    const targetPortLabel = currentSession.targetPort || 3000;
+
     showConfirmDialog({
-      title: 'Revoke Tunnel Access?',
-      message: 'Are you sure you want to revoke access and close this tunnel immediately? All connected devices will lose access instantly.',
+      title: `Revoke :${targetPortLabel} Tunnel?`,
+      message: `Are you sure you want to revoke access and close the localhost:${targetPortLabel} tunnel immediately? Connected devices on this URL will lose access.`,
       confirmText: 'Revoke Immediately',
       isDanger: true,
       onConfirm: async () => {
-        if (countdownTimer) clearInterval(countdownTimer);
-        if (relayWs) {
-          try { relayWs.close(); } catch (e) {}
-          relayWs = null;
+        activeTunnels.delete(targetSid);
+        const ws = relaySockets.get(targetSid);
+        if (ws) {
+          try { ws.close(); } catch (e) {}
+          relaySockets.delete(targetSid);
         }
+        relayRequestCounts.delete(targetSid);
+        relayStatuses.delete(targetSid);
 
         try {
           await fetch(apiUrl('/api/tunnel/stop'), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ sessionId: currentSession ? currentSession.sessionId : null })
+            body: JSON.stringify({ sessionId: targetSid })
           });
         } catch (e) {}
 
-        currentSession = null;
-        localStorage.removeItem('tunnelsnap_active_session');
-        activeSessionCard.style.display = 'none';
-        expiredSessionCard.style.display = 'block';
-        showToast('Access revoked immediately.');
+        if (activeTunnels.size > 0) {
+          const nextTunnel = activeTunnels.values().next().value;
+          currentSession = nextTunnel;
+          totalSessionSecs = (nextTunnel.durationMinutes || 5) * 60;
+          remainingSecs = nextTunnel.expiresAt ? Math.max(0, Math.round((nextTunnel.expiresAt - Date.now()) / 1000)) : 0;
+          saveActiveTunnelsToStorage();
+          renderActiveSession(nextTunnel);
+        } else {
+          if (countdownTimer) {
+            clearInterval(countdownTimer);
+            countdownTimer = null;
+          }
+          currentSession = null;
+          saveActiveTunnelsToStorage();
+          renderMultiTunnelsBar();
+          activeSessionCard.style.display = 'none';
+          expiredSessionCard.style.display = 'block';
+        }
+        showToast(`Closed :${targetPortLabel} tunnel.`);
       }
     });
   }

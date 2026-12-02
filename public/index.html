@@ -6,18 +6,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TunnelSnap - Global Access for Your Local Apps</title>
   <meta name="description"
-    content="Access locally hosted applications from anywhere, anytime for developers testing their products. 100% free, time-limited tunnels with instant QR code sharing.">
+    content="Access locally hosted applications from anywhere, anytime for developers testing their products. 10 free passes, time-limited tunnels, and instant QR code sharing.">
   <meta name="tunnelsnap-api" content="https://tunnelsnap-backend.onrender.com">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <meta property="og:type" content="website">
   <meta property="og:title" content="TunnelSnap — Global Access for Your Local Apps">
   <meta property="og:description"
-    content="Instant, time-limited localhost tunnels with QR code sharing over 4G/5G and remote Wi-Fi. 100% free for developers.">
+    content="Instant, time-limited localhost tunnels with QR code sharing over 4G/5G and remote Wi-Fi. 10 free passes included.">
   <meta property="og:image" content="/tunnelsnap-hero.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="TunnelSnap — Global Access for Your Local Apps">
   <meta name="twitter:description"
-    content="Instant, time-limited localhost tunnels with QR code sharing. 100% free for developers.">
+    content="Instant, time-limited localhost tunnels with QR code sharing. 10 free passes included.">
   <meta name="twitter:image" content="/tunnelsnap-hero.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -57,14 +57,14 @@
       <div class="nav-right">
         <!-- Logged Out View -->
         <div class="nav-auth-logged-out" id="navLoggedOut">
-          <button class="free-credits-badge" id="btnNavGetFree" title="100% Free Forever">
+          <button class="free-credits-badge" id="btnNavGetFree" title="Create an account to get 10 free passes">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
               <rect x="3" y="8" width="18" height="4" rx="1" />
               <path d="M12 8v13" />
               <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" />
               <path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 4.8 0 0 1 12 8a4.8 4.8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5" />
             </svg>
-            <span>100% Free</span>
+            <span>Get 10 Free Passes</span>
           </button>
           <button class="nav-btn-link" id="btnOpenLogin">Log in</button>
           <button class="nav-btn-primary" id="btnOpenSignup">Create Account &rarr;</button>
@@ -74,7 +74,7 @@
         <div class="nav-auth-logged-in" id="navLoggedIn" style="display: none;">
           <div class="free-credits-badge active" id="navCreditsBadge" title="Active Free Testing Passes">
             <span class="live-dot pulse"></span>
-            <span id="navCreditsText">100% Free Unlimited</span>
+            <span id="navCreditsText">10 Free Passes Active</span>
           </div>
           <button type="button" class="user-profile-pill" id="userProfilePill" title="Open Profile Settings">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -286,7 +286,7 @@
       <div class="marquee-pill"><span class="mp-dot"></span> Flask / FastAPI <span class="mp-mono">:5000</span></div>
       <div class="marquee-pill"><span class="mp-dot rose"></span> Relay Edge <span class="mp-mono">18ms</span></div>
       <div class="marquee-pill"><span class="mp-dot"></span> Cellular 4G / 5G Ready</div>
-      <div class="marquee-pill"><span class="mp-dot rose"></span> 100% Free Forever</div>
+      <div class="marquee-pill"><span class="mp-dot rose"></span> 10 Free Passes</div>
       <div class="marquee-pill"><span class="mp-dot"></span> TLS 1.3 End-to-End</div>
       <!-- Duplicate for seamless loop -->
       <div class="marquee-pill"><span class="mp-dot"></span> Next.js <span class="mp-mono">:3000</span></div>
@@ -294,7 +294,7 @@
       <div class="marquee-pill"><span class="mp-dot"></span> Flask / FastAPI <span class="mp-mono">:5000</span></div>
       <div class="marquee-pill"><span class="mp-dot rose"></span> Relay Edge <span class="mp-mono">18ms</span></div>
       <div class="marquee-pill"><span class="mp-dot"></span> Cellular 4G / 5G Ready</div>
-      <div class="marquee-pill"><span class="mp-dot rose"></span> 100% Free Forever</div>
+      <div class="marquee-pill"><span class="mp-dot rose"></span> 10 Free Passes</div>
       <div class="marquee-pill"><span class="mp-dot"></span> TLS 1.3 End-to-End</div>
     </div>
     <div class="marquee-track reverse">
@@ -353,9 +353,10 @@
             </svg>
           </div>
           <h3>Pick Duration & Pass</h3>
-          <p>Choose your testing time limit (5m, 15m, 30m, 1h, up to 3h). All durations are <strong>100% free</strong> for every developer.</p>
+          <p>Choose your testing time limit (5m, 15m, 30m, 1h, up to 3h). Use one of your <strong>10 Free Trial
+              Passes</strong> or pay micro-rates starting at ₹5.</p>
           <div class="how-tag-pill">
-            <span>100% Free Forever for Every Account</span>
+            <span>10 Free Passes for Every Account</span>
           </div>
         </div>
 
@@ -671,22 +672,22 @@
         <div class="desktop-banner-left">
           <div class="desktop-fox-badge">
             <svg viewBox="0 0 80 80" width="54" height="54" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="40" cy="40" r="36" fill="#fff1f2"/>
+              <circle cx="40" cy="40" r="36" fill="#fff1f2" />
               <g class="fox-ear-twitch">
-                <polygon points="18,36 14,12 31,26" fill="#be123c"/>
-                <polygon points="20,33 17,17 28,26" fill="#fda4af"/>
+                <polygon points="18,36 14,12 31,26" fill="#be123c" />
+                <polygon points="20,33 17,17 28,26" fill="#fda4af" />
               </g>
-              <polygon points="62,36 66,12 49,26" fill="#be123c"/>
-              <polygon points="60,33 63,17 52,26" fill="#fda4af"/>
-              <polygon points="16,36 40,21 64,36 57,59 40,66 23,59" fill="#e11d48"/>
-              <polygon points="16,36 29,48 40,66 23,59" fill="#ffffff"/>
-              <polygon points="64,36 51,48 40,66 57,59" fill="#ffffff"/>
-              <polygon points="37,56 43,56 40,60" fill="#0f172a"/>
+              <polygon points="62,36 66,12 49,26" fill="#be123c" />
+              <polygon points="60,33 63,17 52,26" fill="#fda4af" />
+              <polygon points="16,36 40,21 64,36 57,59 40,66 23,59" fill="#e11d48" />
+              <polygon points="16,36 29,48 40,66 23,59" fill="#ffffff" />
+              <polygon points="64,36 51,48 40,66 57,59" fill="#ffffff" />
+              <polygon points="37,56 43,56 40,60" fill="#0f172a" />
               <g class="fox-eye-blink">
-                <circle cx="30" cy="41" r="4" fill="#0f172a"/>
-                <circle cx="50" cy="41" r="4" fill="#0f172a"/>
-                <circle cx="30.8" cy="40.2" r="1.8" fill="#38bdf8"/>
-                <circle cx="50.8" cy="40.2" r="1.8" fill="#38bdf8"/>
+                <circle cx="30" cy="41" r="4" fill="#0f172a" />
+                <circle cx="50" cy="41" r="4" fill="#0f172a" />
+                <circle cx="30.8" cy="40.2" r="1.8" fill="#38bdf8" />
+                <circle cx="50.8" cy="40.2" r="1.8" fill="#38bdf8" />
               </g>
             </svg>
           </div>
@@ -696,7 +697,8 @@
               <span>Native CORS-Free Relay Active</span>
             </div>
             <h2 class="font-savage desktop-banner-title">Localhost Relay Workspace</h2>
-            <p class="desktop-banner-sub">Enter any local port below to generate a live HTTPS link &amp; mobile QR code — zero terminal required.</p>
+            <p class="desktop-banner-sub">Enter any local port below to generate a live HTTPS link &amp; mobile QR code
+              — zero terminal required.</p>
           </div>
         </div>
         <div class="desktop-banner-chips">
@@ -764,7 +766,8 @@
             <span class="welcome-sub">Console is unlocked. You have <strong id="activePassCountLabel">Unlimited Free
                 Access</strong> ready to use.</span>
           </div>
-          <button class="btn-refresh-passes" id="btnRefreshHealth" title="Scan running localhost servers">Check Server</button>
+          <button class="btn-refresh-passes" id="btnRefreshHealth" title="Scan running localhost servers">Check
+            Server</button>
         </div>
 
         <!-- Discovered Running Local Servers Panel (Populated on Check Server click) -->
@@ -774,7 +777,8 @@
               <span class="live-dot pulse"></span>
               <strong id="discoveredSummary">Scanning localhost ports...</strong>
             </div>
-            <button type="button" class="mini-copy-inline" id="btnCloseDiscovered" style="background:#f1f5f9; color:#475569; border-color:#e2e8f0;">Hide</button>
+            <button type="button" class="mini-copy-inline" id="btnCloseDiscovered"
+              style="background:#f1f5f9; color:#475569; border-color:#e2e8f0;">Hide</button>
           </div>
           <div class="discovered-grid" id="discoveredPortsGrid"></div>
         </div>
@@ -905,6 +909,9 @@
           </div>
         </div>
 
+        <!-- MULTI-TUNNEL SWITCHER BAR (Shown when 1+ tunnels are running) -->
+        <div class="multi-tunnels-bar" id="multiTunnelsBar" style="display: none;"></div>
+
         <!-- ACTIVE LIVE SESSION CARD (Revealed when session is running) -->
         <div class="card active-session-card" id="activeSessionCard" style="display: none;">
 
@@ -914,7 +921,7 @@
               <span class="pulse-indicator"></span>
               <div>
                 <div class="session-status-tag">TUNNEL LIVE • ACCESSIBLE OVER ANY NETWORK</div>
-                <div class="session-provider-tag" id="sessionPlanLabel">Free Tunnel Active</div>
+                <div class="session-provider-tag" id="sessionPlanLabel">5-Minute Free Pass Active</div>
               </div>
             </div>
 
@@ -1423,30 +1430,7 @@
 
         <p class="auth-switch-note" id="authSwitchNote">
           <span id="authSwitchPrompt">Don't have an account?</span>
-          <a href="#" id="linkSwitchMode">Create a free account</a>
-        </p>
-      </form>
-
-      <!-- Inline Reset Password Form -->
-      <form id="resetPasswordForm" class="auth-form" style="display: none;" onsubmit="event.preventDefault();">
-        <div class="auth-field">
-          <label>Account Email <span class="req-star">*</span></label>
-          <input type="email" id="resetEmail" placeholder="you@company.com" required>
-        </div>
-        <div class="auth-field">
-          <label>Registered Mobile Number <span class="req-star">*</span></label>
-          <div class="phone-input-group">
-            <span class="country-prefix">+91</span>
-            <input type="tel" id="resetPhone" placeholder="98765 43210" maxlength="12" required>
-          </div>
-        </div>
-        <div class="auth-field">
-          <label>New Password <span class="req-star">*</span></label>
-          <input type="password" id="resetNewPassword" placeholder="At least 6 characters" required>
-        </div>
-        <button type="submit" class="auth-submit-btn" id="btnSubmitResetPw">Update Password &rarr;</button>
-        <p class="auth-switch-note">
-          Remembered it? <a href="#" id="linkBackToLogin">Back to Log In</a>
+          <a href="#" id="linkSwitchMode">Create one for free (10 Passes)</a>
         </p>
       </form>
     </div>
@@ -1518,7 +1502,7 @@
           </div>
 
           <div class="auth-field">
-            <label>Account Tier</label>
+            <label>Active Free Passes</label>
             <input type="text" id="profilePasses" readonly
               style="background: #ecfdf5; border-color: #a7f3d0; color: #047857; font-weight: 700; cursor: default;">
           </div>
@@ -1830,8 +1814,8 @@
             <circle cx="50.8" cy="40.2" r="1.8" fill="#38bdf8" />
           </svg>
           <div class="cta-mascot-meta">
-            <strong>100% Free Forever</strong>
-            <span>5m – 3h tunnels &bull; No card required</span>
+            <strong>10 Free Passes</strong>
+            <span>5 min each &bull; No card required</span>
           </div>
         </div>
       </div>
