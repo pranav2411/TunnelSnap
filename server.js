@@ -846,14 +846,7 @@ app.post('/api/auth/google', async (req, res) => {
 
     const existing = usersStore[verifiedEmail];
 
-    if (authFlow === 'signup') {
-      if (existing) {
-        return res.status(409).json({
-          success: false,
-          code: 'GOOGLE_ACCOUNT_EXISTS',
-          error: 'This Google account is already registered. Please switch to Log In and click "Continue with Google".'
-        });
-      }
+    if (!existing) {
       const newUser = {
         name: verifiedName || verifiedEmail.split('@')[0],
         email: verifiedEmail,
@@ -861,7 +854,7 @@ app.post('/api/auth/google', async (req, res) => {
         role: 'Frontend Developer',
         provider: 'google',
         profileComplete: false,
-        freePasses: 10,
+        freePasses: 999999,
         registeredAt: new Date().toISOString()
       };
       usersStore[verifiedEmail] = newUser;
@@ -873,15 +866,6 @@ app.post('/api/auth/google', async (req, res) => {
         needsProfileSetup: true,
         user: sanitizeUser(newUser),
         token: createAuthToken(verifiedEmail)
-      });
-    }
-
-    // authFlow === 'login' (Returning Google user)
-    if (!existing) {
-      return res.status(404).json({
-        success: false,
-        code: 'GOOGLE_ACCOUNT_NOT_FOUND',
-        error: 'No TunnelSnap account found for this Google email. Please sign up with Google first to claim your 10 free passes.'
       });
     }
 
